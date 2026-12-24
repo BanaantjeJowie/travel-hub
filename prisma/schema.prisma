@@ -1,0 +1,392 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Accounts & people ----------
+
+enum GlobalRole {
+  HUB_OWNER
+  HUB_ADMIN
+  USER
+}
+
+enum TripRole {
+  TRIP_OWNER
+  TRIP_ADMIN
+  PUBLISHER
+  PARTICIPANT
+}
+
+enum PublishStatus {
+  DRAFT
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum MediaKind {
+  PHOTO
+  VIDEO
+}
+
+enum InviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  globalRole   GlobalRole @default(USER)
+  isActive     Boolean    @default(true)
+  avatarKey    String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  person       Person?
+  memberships  TripMember[]
+  uploads      Media[]
+  entries      JournalEntry[]
+  events       TimelineEvent[]
+  revisions    Revision[]
+  invitesSent  Invitation[] @relation("InviteSender")
+  auditLogs    AuditLog[]
+  authoredTrips Trip[]      @relation("TripAuthor")
+}
+
+model Person {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  displayName String
+  bio         String?
+  avatarKey   String?
+  isPublic    Boolean  @default(true)
+  userId      String?  @unique
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tripMembers TripMember[]
+  travelerTrips TripTraveler[]
+  eventTravelers EventTraveler[]
+  media       Media[]
+  entries     JournalEntry[]
+}
+
+// ---------- Trips ----------
+
+model Trip {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  summary         String?
+  description     String?
+  intro           String?
+  info            String?
+  coverKey        String?
+  authorId        String?
+  author          User?    @relation("TripAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  startDate       DateTime?
+  endDate         DateTime?
+  timezone        String   @default("Europe/Brussels")
+  countries       String[] @default([])
+  cities          String[] @default([])
+  isPublic        Boolean  @default(false)
+  isArchived      Boolean  @default(false)
+  requireApproval Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  members   TripMember[]
+  travelers TripTraveler[]
+  days      TripDay[]
+  locations TripLocation[]
+  media     Media[]
+  entries   JournalEntry[]
+  events    TimelineEvent[]
+  invites   Invitation[]
+}
+
+/// Someone who travelled along on a trip. Independent of access rights:
+/// a traveler does not need an account and cannot edit anything.
+model TripTraveler {
+  id        String   @id @default(cuid())
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  personId  String
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([tripId, personId])
+  @@index([tripId])
+  @@index([personId])
+}
+
+model TripMember {
+  id        String   @id @default(cuid())
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  personId  String?
+  person    Person?  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  role      TripRole @default(PARTICIPANT)
+  createdAt DateTime @default(now())
+
+  @@unique([tripId, userId])
+  @@unique([tripId, personId])
+  @@index([tripId])
+}
+
+model Invitation {
+  id        String       @id @default(cuid())
+  email     String
+  token     String       @unique
+  tripId    String?
+  trip      Trip?        @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  role      TripRole     @default(PARTICIPANT)
+  status    InviteStatus @default(PENDING)
+  sentById  String?
+  sentBy    User?        @relation("InviteSender", fields: [sentById], references: [id], onDelete: SetNull)
+  expiresAt DateTime
+  createdAt DateTime     @default(now())
+  acceptedAt DateTime?
+
+  @@index([email])
+}
+
+model TripDay {
+  id        String   @id @default(cuid())
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  date      DateTime @db.Date
+  title     String?
+  notes     String?
+  createdAt DateTime @default(now())
+
+  activities Activity[]
+  media      Media[]
+  entries    JournalEntry[]
+  events     TimelineEvent[]
+
+  @@unique([tripId, date])
+  @@index([tripId])
+}
+
+model TimelineEvent {
+  id             String        @id @default(cuid())
+  tripId         String
+  trip           Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayId          String?
+  day            TripDay?      @relation(fields: [dayId], references: [id], onDelete: SetNull)
+  tripLocationId String?
+  tripLocation   TripLocation? @relation(fields: [tripLocationId], references: [id], onDelete: SetNull)
+  authorId       String?
+  author         User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  title          String
+  body           String?
+  category       String?
+  locationName   String?
+  latitude       Float?
+  longitude      Float?
+  occurredAt     DateTime?
+  status         PublishStatus @default(DRAFT)
+  publishedAt    DateTime?
+  reviewNote     String?
+  sortOrder      Int           @default(0)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  media Media[]
+  travelers EventTraveler[]
+
+  @@index([tripId, status])
+  @@index([tripId, occurredAt])
+}
+
+/// Links a traveler (from the trip's traveler list) to a timeline moment.
+model EventTraveler {
+  id         String        @id @default(cuid())
+  eventId    String
+  event      TimelineEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  personId   String
+  person     Person        @relation(fields: [personId], references: [id], onDelete: Cascade)
+  createdAt  DateTime      @default(now())
+
+  @@unique([eventId, personId])
+  @@index([eventId])
+  @@index([personId])
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  dayId       String
+  day         TripDay  @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  startTime   String?
+  endTime     String?
+  category    String?
+  locationId  String?
+  location    TripLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+// ---------- Locations ----------
+
+model Location {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  country   String?
+  city      String?
+  latitude  Float?
+  longitude Float?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trips TripLocation[]
+}
+
+model TripLocation {
+  id         String   @id @default(cuid())
+  tripId     String
+  trip       Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  locationId String
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  dayId      String?
+  label      String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  activities Activity[]
+  media      Media[]
+  events     TimelineEvent[]
+
+  @@unique([tripId, locationId])
+  @@index([tripId])
+}
+
+// ---------- Media ----------
+
+model Media {
+  id            String        @id @default(cuid())
+  tripId        String
+  trip          Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayId         String?
+  day           TripDay?      @relation(fields: [dayId], references: [id], onDelete: SetNull)
+  tripLocationId String?
+  tripLocation  TripLocation? @relation(fields: [tripLocationId], references: [id], onDelete: SetNull)
+  uploaderId    String?
+  uploader      User?         @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  personId      String?
+  person        Person?       @relation(fields: [personId], references: [id], onDelete: SetNull)
+  eventId       String?
+  event         TimelineEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  kind          MediaKind     @default(PHOTO)
+  originalName  String
+  storageKey    String
+  thumbKey      String?
+  webKey        String?
+  mimeType      String
+  sizeBytes     Int
+  width         Int?
+  height        Int?
+  durationSec   Float?
+  title         String?
+  description   String?
+  credit        String?
+  takenAt       DateTime?
+  latitude      Float?
+  longitude     Float?
+  status        PublishStatus @default(DRAFT)
+  publishedAt   DateTime?
+  reviewNote    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+
+  @@index([tripId, status])
+  @@index([dayId])
+}
+
+// ---------- Journal ----------
+
+model JournalEntry {
+  id            String        @id @default(cuid())
+  tripId        String
+  trip          Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayId         String?
+  day           TripDay?      @relation(fields: [dayId], references: [id], onDelete: SetNull)
+  tripLocationId String?
+  authorId      String?
+  author        User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  personId      String?
+  person        Person?       @relation(fields: [personId], references: [id], onDelete: SetNull)
+
+  title         String
+  slug          String
+  body          String
+  status        PublishStatus @default(DRAFT)
+  publishedAt   DateTime?
+  reviewNote    String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+
+  @@unique([tripId, slug])
+  @@index([tripId, status])
+}
+
+// ---------- Revisions ----------
+
+model Revision {
+  id          String        @id @default(cuid())
+  entityType  String
+  entityId    String
+  authorId    String?
+  author      User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  snapshot    Json
+  status      PublishStatus @default(PENDING)
+  reviewNote  String?
+  createdAt   DateTime      @default(now())
+  reviewedAt  DateTime?
+
+  @@index([entityType, entityId])
+}
+
+// ---------- Audit ----------
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String?
+  entityId  String?
+  detail    Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
+
+model Setting {
+  key   String @id
+  value Json
+}
+
+

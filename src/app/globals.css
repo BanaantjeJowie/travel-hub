@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-paper: 244 247 250;
+  --c-surface: 255 255 255;
+  --c-inverse: 15 23 42;
+  --c-inverse-fg: 241 245 249;
+
+  --c-ink-950: 15 23 42;
+  --c-ink-900: 30 41 59;
+  --c-ink-800: 51 65 85;
+  --c-ink-700: 71 85 105;
+  --c-ink-600: 100 116 139;
+  --c-ink-500: 130 146 168;
+  --c-ink-400: 160 174 192;
+  --c-ink-300: 190 202 216;
+  --c-ink-200: 218 226 236;
+  --c-ink-100: 234 240 246;
+  --c-ink-50: 245 248 251;
+
+  --c-signal: 13 148 136;
+  --c-signal-soft: 45 212 191;
+  --c-signal-deep: 15 118 110;
+  --c-moss: 217 119 6;
+  --c-moss-soft: 245 158 11;
+
+  --rule: rgba(15, 23, 42, 0.12);
+  --rule-strong: rgba(15, 23, 42, 0.26);
+  --wash: rgba(15, 23, 42, 0.04);
+  --wash-strong: rgba(15, 23, 42, 0.08);
+
+  --cat-start: 13 148 136;
+  --cat-transport: 37 99 235;
+  --cat-hotel: 124 58 237;
+  --cat-food: 217 119 6;
+  --cat-sightseeing: 190 24 93;
+  --cat-activity: 22 163 74;
+  --cat-business: 71 85 105;
+  --cat-end: 220 38 38;
+}
+
+.dark {
+  --c-paper: 11 18 32;
+  --c-surface: 17 26 44;
+  --c-inverse: 241 245 249;
+  --c-inverse-fg: 11 18 32;
+
+  --c-ink-950: 241 245 249;
+  --c-ink-900: 226 232 240;
+  --c-ink-800: 203 213 225;
+  --c-ink-700: 176 190 208;
+  --c-ink-600: 148 163 184;
+  --c-ink-500: 120 136 158;
+  --c-ink-400: 94 110 132;
+  --c-ink-300: 70 86 108;
+  --c-ink-200: 48 62 82;
+  --c-ink-100: 30 42 60;
+  --c-ink-50: 20 30 46;
+
+  --c-signal: 45 212 191;
+  --c-signal-soft: 94 234 212;
+  --c-signal-deep: 20 184 166;
+  --c-moss: 251 191 36;
+  --c-moss-soft: 252 211 77;
+
+  --rule: rgba(241, 245, 249, 0.14);
+  --rule-strong: rgba(241, 245, 249, 0.28);
+  --wash: rgba(241, 245, 249, 0.06);
+  --wash-strong: rgba(241, 245, 249, 0.12);
+
+  --cat-start: 45 212 191;
+  --cat-transport: 96 165 250;
+  --cat-hotel: 167 139 250;
+  --cat-food: 251 191 36;
+  --cat-sightseeing: 244 114 182;
+  --cat-activity: 74 222 128;
+  --cat-business: 148 163 184;
+  --cat-end: 248 113 113;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: rgb(var(--c-paper));
+  color: rgb(var(--c-ink-950));
+  font-feature-settings: "kern", "liga";
+  text-rendering: optimizeLegibility;
+  transition: background-color 200ms ease, color 200ms ease;
+  /* `clip` instead of `hidden`: `hidden` turns body into a scroll container,
+     which breaks `position: sticky` on the header. */
+  overflow-x: clip;
+}
+
+::selection {
+  background: rgb(var(--c-signal) / 0.24);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--c-signal));
+  outline-offset: 2px;
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-8 lg:px-12;
+  }
+
+  .rule {
+    border-color: var(--rule);
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500;
+  }
+
+  .display {
+    @apply font-display font-normal tracking-[-0.02em];
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-signal text-white hover:bg-signal-deep;
+  }
+
+  .btn-ghost {
+    @apply btn border border-ink-950/20 bg-transparent text-ink-950 hover:border-ink-950/45 hover:bg-ink-950/[0.05];
+  }
+
+  .btn-quiet {
+    @apply btn text-ink-700 hover:bg-ink-950/[0.06];
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-ink-950/15 bg-surface px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[13px] font-medium text-ink-700;
+  }
+
+  .panel {
+    @apply rounded-xl border border-ink-950/10 bg-surface;
+  }
+
+  .status {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider;
+  }
+
+  .card {
+    @apply rounded-xl border border-ink-950/10 bg-surface transition-all duration-200;
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:border-ink-950/20 hover:shadow-lift;
+  }
+
+  .divider {
+    @apply border-t rule;
+  }
+
+  .link {
+    @apply text-ink-700 underline-offset-4 transition-colors hover:text-signal hover:underline;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-950/15 bg-surface px-3 py-1 text-xs text-ink-600;
+  }
+}
+
+/* Leaflet panes use z-index 400-700, which would paint over the sticky header
+   (z-40) and the lightbox. Confine the map to its own stacking context. */
+.leaflet-container {
+  z-index: 0;
+  isolation: isolate;
+}
+
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 1 !important;
+}
+
+.leaflet-popup-pane {
+  z-index: 2 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

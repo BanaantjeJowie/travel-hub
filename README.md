@@ -1,0 +1,125 @@
+# Travel Hub
+
+A self-hosted travel journal — your own Polarsteps. Every trip is one page: a single
+timeline of moments with photos, a route map, travelers and categories. No tabs, no
+separate photo gallery, no clutter.
+
+Built for documenting trips as they happen and keeping them afterwards.
+
+## Features
+
+- **One timeline per trip** — moments with title, text, date, location, category and media.
+- **Route map** — clickable pins jump to the matching moment; the location text jumps back
+  to the map. The ghost trail has direction arrows.
+- **Categories** — departure, transport, overnight stay, food, sightseeing, activity,
+  company visit, end of trip. Each has its own colour and icon, used on the timeline dot,
+  the badge and the map pin.
+- **Photos and video** — EXIF date and GPS are read on upload and pre-fill the moment.
+  Fullscreen lightbox with keyboard navigation.
+- **Travelers** — a per-trip list, independent of accounts. Quick-add a name and the person
+  is created; travelers can be attached to individual moments.
+- **People** — public profiles for everyone who travelled along.
+- **Roles** — global (`HUB_OWNER`, `HUB_ADMIN`, `USER`) and per trip (`TRIP_OWNER`,
+  `TRIP_ADMIN`, `PUBLISHER`, `PARTICIPANT`).
+- **Review workflow** — `DRAFT → PENDING → PUBLISHED | REJECTED`, with revisions for edits
+  to already-published content.
+- **Bilingual** — Dutch and English. Visitors switch in the header; the default is a site
+  setting.
+- **Light and dark theme**, responsive down to 390px, and a built-in quick guide.
+- **Self-hosted** — Docker Compose, PostgreSQL, media on a persistent volume.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 15 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS 3, CSS custom properties for theming |
+| Database | PostgreSQL 16 + Prisma 7 (`@prisma/adapter-pg`) |
+| Auth | Auth.js v5 (credentials, JWT sessions) |
+| Media | Sharp (thumbnails and web variants), exifr (EXIF/GPS) |
+| Map | Leaflet + Esri World Street Map tiles |
+| Geocoding | OpenStreetMap Nominatim |
+| Deploy | Docker Compose |
+
+All external services are free and keyless: Esri tiles and Nominatim (throttled to 1 req/s
+with a 24h cache).
+
+## Getting started
+
+```bash
+cp .env.example .env      # fill in POSTGRES_PASSWORD and AUTH_SECRET
+npm install
+npx prisma generate
+npx prisma db push
+npm run db:seed           # creates the Hub Owner and a starter trip
+npm run dev
+```
+
+Open http://localhost:3000.
+
+### Environment
+
+| Variable | Purpose |
+|---|---|
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Database credentials |
+| `DATABASE_URL` | Connection string used by Prisma |
+| `AUTH_SECRET` | Session signing secret (`openssl rand -base64 32`) |
+| `NEXTAUTH_URL` | Public URL of the app |
+| `APP_PORT` | Host port for the app container (default `3100`) |
+| `MEDIA_ROOT` | Where uploaded media is stored |
+| `SEED_OWNER_*` | Initial Hub Owner account for `npm run db:seed` |
+| `BOOKSTACK_URL` / `BOOKSTACK_TOKEN` | Optional docs sync |
+
+## Deployment
+
+```bash
+docker compose up -d --build
+```
+
+The app listens on `0.0.0.0:3100` (configurable via `APP_PORT`). PostgreSQL is only
+reachable on the internal Docker network. Media lives on the `travelhub_media` volume.
+
+See [`docs/`](docs/) for installation, networking, backups, security and troubleshooting.
+
+## Project structure
+
+```
+src/
+  app/            Next.js routes (public, admin, API)
+  components/     UI components (timeline, map, lightbox, locale, help, …)
+  lib/            db, auth, rbac, media, storage, validation, i18n, settings, categories
+prisma/
+  schema.prisma   Data model
+  seed.ts         Seed script
+scripts/          Helper scripts (sample trip, screenshots, docs sync, smoke tests)
+docs/             Documentation (12 chapters, synced to BookStack)
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build |
+| `npm run typecheck` | TypeScript check |
+| `npm run db:push` | Sync the Prisma schema to the database |
+| `npm run db:seed` | Create the Hub Owner and a starter trip |
+
+Helper scripts in `scripts/`:
+
+- `sample-china-trip.mjs` — generates the "VIVES China Tech Trip 2027" sample trip
+  (23 moments, generated illustrations, cover). `DRY=1` writes previews only.
+- `demo-trip.mjs`, `demo-cover.mjs` — older demo generators, useful as templates.
+- `screenshots.mjs` — Playwright screenshots in light and dark mode.
+- `bookstack.py` — syncs `docs/*.md` to a BookStack book inside the "Projecten" shelf.
+- `*.sh` — API smoke tests (authz, publishing, timeline, workflow, revisions).
+
+## Documentation
+
+The `docs/` folder holds twelve chapters covering the overview, architecture, installation,
+networking, administration, user guide, backup and restore, security, troubleshooting,
+development, decisions and styling. They are also published to BookStack.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
