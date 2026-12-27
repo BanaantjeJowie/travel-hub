@@ -473,5 +473,9 @@ reset to a clean copy of production.
 
 **Follow-up feature rounds (same day, deployed to production):** permanent trip deletion
 for the Hub Owner, account self-service (name/email/password, avatar upload) on `/account`,
-and account profile pictures for people linked to a user. Each round was tested on the dev
-stack (port 3200) before being deployed to `~/travel-hub`.
+account profile pictures for people linked to a user, and a stability/UX round (rate
+limiting, content-based upload validation, session invalidation, backup automation +
+restore test, ESLint, timeline search/filters, trip stats, print/PDF, GPX export, person
+moments, audit search, deploy script). Each round was tested on the dev stack (port 3200)
+before being deployed to `~/travel-hub`; migration `20261227120000_account_session_version`
+was applied to dev and prod.

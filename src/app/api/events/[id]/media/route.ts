@@ -5,6 +5,7 @@ import { handleError, jsonError } from "@/lib/http";
 import { processUpload, MAX_UPLOAD_BYTES } from "@/lib/media";
 import { audit } from "@/lib/audit";
 import { reverseGeocode } from "@/lib/geocode";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
@@ -13,6 +14,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const event = await prisma.timelineEvent.findUnique({ where: { id }, include: { trip: true } });
     if (!event) return jsonError("Niet gevonden", 404);
     if (!(await canPublishToTrip(user, event.tripId))) return jsonError("Geen toegang", 403);
+    if (!rateLimit(`upload:${user!.id}`, 100, 10 * 60_000).ok) {
+      return jsonError("Te veel uploads. Probeer het later opnieuw.", 429);
+    }
 
     const form = await req.formData();
     const files = form.getAll("files").filter((f): f is File => f instanceof File);

@@ -11,7 +11,7 @@ type AuditEntry = {
   user: { name: string; email: string } | null;
 };
 
-export function AuditLogView({ logs }: { logs: AuditEntry[] }) {
+export function AuditLogView({ logs, q = "" }: { logs: AuditEntry[]; q?: string }) {
   const { t, locale } = useLocale();
   return (
     <div>
@@ -19,7 +19,22 @@ export function AuditLogView({ logs }: { logs: AuditEntry[] }) {
       <h1 className="display mt-4 text-4xl text-ink-950">{t("admin.audit")}</h1>
       <p className="mt-3 max-w-xl text-sm text-ink-500">{t("adm.audit.subtitle")}</p>
 
-      <div className="mt-8 space-y-2">
+      <form action="/admin/audit" method="get" className="mt-6 flex flex-wrap items-center gap-2">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder={t("adm.audit.searchPlaceholder")}
+          aria-label={t("adm.audit.searchPlaceholder")}
+          className="field w-64"
+        />
+        <button type="submit" className="btn-primary px-3 py-1.5 text-xs">{t("adm.audit.search")}</button>
+        {q && (
+          <a href="/admin/audit" className="btn-ghost px-3 py-1.5 text-xs">{t("adm.audit.clear")}</a>
+        )}
+      </form>
+
+      <div className="mt-6 space-y-2">
         {logs.map((l) => (
           <div key={l.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
             <div>

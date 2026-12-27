@@ -30,6 +30,9 @@ Built for documenting trips as they happen and keeping them afterwards.
 - **Linked profile pictures** — when a person profile is linked to a user account, the
   account's profile picture is shown on people pages and in traveler lists; people without
   a linked account show no picture.
+- **Discovery & export** — search and filter moments (text, category, traveler), trip stats
+  (days, moments, media, countries, cities, route km), a print/PDF view
+  (`/travels/[slug]/print`) and GPX download of all located moments.
 - **Bilingual** — Dutch and English. Visitors switch in the header; the default is a site
   setting.
 - **Light and dark theme**, responsive down to 390px, and a built-in quick guide.
@@ -125,6 +128,7 @@ docs/             Documentation (13 Dutch chapters synced to BookStack + English
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
 | `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint (next/core-web-vitals + TypeScript) |
 | `npm test` | Unit tests (Node test runner via tsx) |
 | `npm run db:push` | Sync the Prisma schema to the database |
 | `npm run db:migrate` | Apply Prisma migrations (`prisma migrate deploy`) |
@@ -137,6 +141,12 @@ Helper scripts in `scripts/`:
 - `demo-trip.mjs`, `demo-cover.mjs` — older demo generators, useful as templates.
 - `screenshots.mjs` — Playwright screenshots in light and dark mode.
 - `bookstack.py` — syncs `docs/*.md` to a BookStack book inside the "Projecten" shelf.
+- `backup.sh` — dumps the production DB and media volume into `~/backups/` with 14-day
+  retention (installed as a daily cron job on the host).
+- `cleanup-media.sh` — reports (and with `--delete` removes) media files not referenced by
+  any database row.
+- `deploy.sh prod|dev` — typechecks, tests, packages the source, deploys to the host and
+  waits for the health endpoint.
 - `*.sh` — API smoke tests (authz, publishing, timeline, workflow, revisions). They read
   `TEST_OWNER_EMAIL` and require `TEST_OWNER_PASSWORD` from the environment.
 - `sample-china-trip.mjs`, `demo-trip.mjs`, `demo-cover.mjs`, `screenshots.mjs` require

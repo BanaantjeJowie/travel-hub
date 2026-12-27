@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { Lightbox, type LightboxItem } from "./lightbox";
 import { CATEGORIES, getCategory } from "@/lib/categories";
 import { formatDate, formatTime } from "@/lib/i18n";
+import { routeDistanceKm, tripDurationDays } from "@/lib/trip-stats";
 import { useLocale } from "./locale-provider";
 import { TravelersPanel } from "./travelers-panel";
 import type { PersonLite } from "@/lib/types";
@@ -92,6 +94,27 @@ export function TripTimeline({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [progress, setProgress] = useState(0);
   const [showTop, setShowTop] = useState(false);
+  const [query, setQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [travelerFilter, setTravelerFilter] = useState("");
+
+  const filteredEvents = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return events.filter((ev) => {
+      if (categoryFilter && ev.category !== categoryFilter) return false;
+      if (travelerFilter && !ev.travelers.some((tr) => tr.person.id === travelerFilter)) return false;
+      if (!q) return true;
+      return [ev.title, ev.body, ev.locationName, ev.category].some((v) => (v ?? "").toLowerCase().includes(q));
+    });
+  }, [events, query, categoryFilter, travelerFilter]);
+
+  const mediaCount = useMemo(() => events.reduce((n, ev) => n + ev.media.length, 0), [events]);
+  const distanceKm = useMemo(() => routeDistanceKm(events), [events]);
+  const days = useMemo(
+    () => tripDurationDays(trip.startDate, trip.endDate, events.map((ev) => ev.occurredAt)),
+    [trip.startDate, trip.endDate, events],
+  );
+  const hasCoords = useMemo(() => events.some((ev) => ev.latitude !== null && ev.longitude !== null), [events]);
 
   const [intro, setIntro] = useState(trip.intro ?? "");
   const [info, setInfo] = useState(trip.info ?? "");
@@ -340,6 +363,34 @@ export function TripTimeline({
             {trip.title}
           </h1>
           {trip.summary && <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-600 sm:text-lg">{trip.summary}</p>}
+          {events.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-500">
+              {days !== null && (
+                <span><span className="font-semibold text-ink-800">{days}</span> {t("trip.stats.days")}</span>
+              )}
+              <span><span className="font-semibold text-ink-800">{events.length}</span> {t("trip.moments")}</span>
+              <span><span className="font-semibold text-ink-800">{mediaCount}</span> {t("home.media")}</span>
+              {trip.countries.length > 0 && (
+                <span><span className="font-semibold text-ink-800">{trip.countries.length}</span> {t("trip.stats.countries")}</span>
+              )}
+              {trip.cities.length > 0 && (
+                <span><span className="font-semibold text-ink-800">{trip.cities.length}</span> {t("trip.stats.cities")}</span>
+              )}
+              {distanceKm > 0 && (
+                <span><span className="font-semibold text-ink-800">{distanceKm}</span> km</span>
+              )}
+            </div>
+          )}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <Link href={`/travels/${trip.slug}/print`} target="_blank" className="btn-ghost px-3 py-1.5 text-xs">
+              {t("trip.print")}
+            </Link>
+            {hasCoords && (
+              <a href={`/api/trips/${trip.id}/gpx`} className="btn-ghost px-3 py-1.5 text-xs">
+                {t("trip.gpx")}
+              </a>
+            )}
+          </div>
           {trip.author && (
             <div className="mt-5 flex items-center gap-2.5">
               {trip.author.avatarKey ? (
@@ -565,8 +616,53 @@ export function TripTimeline({
             </p>
           </div>
         ) : (
-          <ol className="relative mt-10 space-y-8 before:absolute before:left-[7px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-ink-200 sm:before:left-[167px]">
-            {events.map((ev) => (
+          <>
+            <div className="mt-8 flex flex-wrap items-center gap-2.5">
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t("trip.filter.search")}
+                aria-label={t("trip.filter.search")}
+                className="field w-56"
+              />
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                aria-label={t("trip.category")}
+                className="field w-auto"
+              >
+                <option value="">{t("trip.filter.allCategories")}</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>{t(c.labelKey)}</option>
+                ))}
+              </select>
+              {travelers.length > 0 && (
+                <select
+                  value={travelerFilter}
+                  onChange={(e) => setTravelerFilter(e.target.value)}
+                  aria-label={t("travelers.title")}
+                  className="field w-auto"
+                >
+                  <option value="">{t("trip.filter.allTravelers")}</option>
+                  {travelers.map((tr) => (
+                    <option key={tr.person.id} value={tr.person.id}>{tr.person.displayName}</option>
+                  ))}
+                </select>
+              )}
+              {filteredEvents.length !== events.length && (
+                <span className="font-mono text-[11px] uppercase tracking-wider text-ink-400">
+                  {filteredEvents.length} / {events.length}
+                </span>
+              )}
+            </div>
+            {filteredEvents.length === 0 ? (
+              <div className="mt-8 rounded-2xl border border-dashed rule px-6 py-12 text-center text-sm text-ink-500">
+                {t("trip.filter.noResults")}
+              </div>
+            ) : (
+          <ol className="relative mt-8 space-y-8 before:absolute before:left-[7px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-ink-200 sm:before:left-[167px]">
+            {filteredEvents.map((ev) => (
               <EventCard
                 key={ev.id}
                 event={ev}
@@ -587,6 +683,8 @@ export function TripTimeline({
               />
             ))}
           </ol>
+            )}
+          </>
         )}
       </section>
 
@@ -847,7 +945,7 @@ function EventCard({
                 className="inline-flex items-center gap-1.5 rounded-full border border-ink-950/15 bg-paper px-2 py-1 text-xs text-ink-700"
               >
                 <PersonAvatar person={tr.person} className="h-4 w-4" />
-                {tr.person.displayName}
+                <Link href={`/people/${tr.person.slug}`} className="hover:text-signal">{tr.person.displayName}</Link>
                 {canEdit && (
                   <button
                     type="button"

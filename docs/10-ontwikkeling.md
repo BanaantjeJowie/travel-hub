@@ -29,6 +29,7 @@ npm run dev
 ## Checks
 
 ```bash
+npm run lint
 npm run typecheck
 npm test
 npm run build
@@ -71,6 +72,9 @@ beginschema-DDL in `prisma/migrations/00000000000000_init/migration.sql`.
 - `scripts/screenshots.mjs` — Playwright-screenshots van licht/donker (home, reis, reizen, admin).
 - `scripts/bookstack.py` — synchroniseert de 13 Nederlandse hoofdstukken én de Engelse handoff-documenten (ARCHITECTURE, DECISIONS, TODO, HANDOFF, AGENTS) naar het BookStack-boek "Travel Hub".
 - `scripts/dev-copy-prod.sh` — kopieert de productiedatabase en media-volume naar de dev-stack.
+- `scripts/backup.sh` — dagelijkse back-up van database en media (cron op de host).
+- `scripts/cleanup-media.sh` — opsporen/opruimen van mediabestanden zonder DB-rij.
+- `scripts/deploy.sh prod|dev` — lokaal bouwen/testen, naar de host sturen en gezondheid controleren.
 - `scripts/*.sh` — API-rooktests (authz, publicatie, tijdlijn, workflow, revisies). Ze lezen
   `TEST_OWNER_EMAIL` (standaard `owner@travelhub.local`) en vereisen `TEST_OWNER_PASSWORD` in
   de shell; er staan geen wachtwoorden in de repo.

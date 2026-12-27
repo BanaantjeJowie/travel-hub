@@ -4,6 +4,7 @@ import { getSessionUser, canPublishToTrip, canViewTrip } from "@/lib/rbac";
 import { handleError, jsonError } from "@/lib/http";
 import { processUpload, MAX_UPLOAD_BYTES } from "@/lib/media";
 import { audit } from "@/lib/audit";
+import { rateLimit } from "@/lib/rate-limit";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -23,6 +24,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const { id } = await ctx.params;
     const user = await getSessionUser();
     if (!(await canPublishToTrip(user, id))) return jsonError("Geen toegang", 403);
+    if (!rateLimit(`upload:${user!.id}`, 100, 10 * 60_000).ok) {
+      return jsonError("Te veel uploads. Probeer het later opnieuw.", 429);
+    }
 
     const form = await req.formData();
     const files = form.getAll("files").filter((f): f is File => f instanceof File);

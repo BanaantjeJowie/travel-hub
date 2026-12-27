@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getLocale } from "@/lib/settings";
-import { translate } from "@/lib/i18n";
+import { formatDate, translate } from "@/lib/i18n";
 import { PersonAvatar } from "@/components/person-avatar";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,16 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
   if (!person || !person.isPublic) notFound();
 
   const publicTrips = person.travelerTrips.filter((m) => m.trip.isPublic && !m.trip.isArchived);
+
+  const moments = await prisma.timelineEvent.findMany({
+    where: {
+      status: "PUBLISHED",
+      travelers: { some: { personId: person.id } },
+      trip: { isPublic: true, isArchived: false },
+    },
+    orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
+    select: { id: true, title: true, occurredAt: true, trip: { select: { slug: true, title: true } } },
+  });
 
   return (
     <div className="shell py-14">
@@ -56,6 +66,24 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
           )}
         </aside>
       </div>
+
+      {moments.length > 0 && (
+        <section className="mt-12 max-w-3xl">
+          <h2 className="display text-2xl text-ink-950">{translate(locale, "people.moments")}</h2>
+          <ul className="mt-4 divide-y rule">
+            {moments.map((m) => (
+              <li key={m.id} className="py-4">
+                <Link href={`/travels/${m.trip.slug}#event-${m.id}`} className="group block">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink-400">
+                    {m.occurredAt ? formatDate(m.occurredAt, locale) : "—"} · {m.trip.title}
+                  </p>
+                  <p className="mt-1 text-base text-ink-900 group-hover:text-signal">{m.title}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

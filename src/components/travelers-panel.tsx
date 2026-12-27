@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useLocale } from "./locale-provider";
 import type { PersonLite } from "@/lib/types";
 import { PersonAvatar } from "./person-avatar";
@@ -82,7 +83,7 @@ export function TravelersPanel({
                 className="inline-flex items-center gap-2 rounded-full border border-ink-950/15 bg-surface py-1 pl-1 pr-3"
               >
                 <PersonAvatar person={tr.person} className="h-7 w-7" />
-                <span className="text-sm text-ink-800">{tr.person.displayName}</span>
+                <Link href={`/people/${tr.person.slug}`} className="text-sm text-ink-800 hover:text-signal">{tr.person.displayName}</Link>
                 {canEdit && (
                   <button
                     type="button"

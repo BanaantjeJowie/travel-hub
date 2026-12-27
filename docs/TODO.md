@@ -26,6 +26,12 @@ _Last updated: 2026-12-27, after the maintenance round and the production + dev 
   and marked the baseline migration as applied on the host database.
 - Created a development stack on the host (`~/travel-hub-dev`, port 3200) that runs as a
   copy of production (own DB/media volumes, copied with `scripts/dev-copy-prod.sh`).
+- Rate limiting (login/registratie/wachtwoord/uploads), magic-byte uploadvalidatie,
+  sessie-invalidatie via `sessionVersion`, ESLint in CI, auditzoekfunctie.
+- Back-upautomatisering (`scripts/backup.sh` + dagelijkse cron) en geslaagde hersteltest;
+  `scripts/cleanup-media.sh`; `scripts/deploy.sh`.
+- Publieke UX: zoeken/filteren in momenten, reisstatistieken, print/PDF, GPX-export,
+  momenten op persoonsprofielen en klikbare reizigersnamen.
 
 ---
 
@@ -62,16 +68,7 @@ geocoding throttle/cache. Still missing:
 
 Keep the shell smoke scripts as manual checks.
 
-### 3. Verify the backup and restore procedure
-
-`docs/07-backup-herstel.md` describes database and media backups, but the procedure has not
-been tested end to end. Run a restore into a scratch database/volume and document the result.
-
----
-
-## P2 — Medium value
-
-### 4. Improve the trip settings interface
+### 3. Improve the trip settings interface
 
 The owner asked for *"a better interface and more freedom when editing the properties of a
 travel like the title etc"*. `trip-settings.tsx` is functional but dense (~24 KB). Consider:
@@ -81,7 +78,7 @@ travel like the title etc"*. `trip-settings.tsx` is functional but dense (~24 KB
 - A dedicated travelers section with the same quick-add UX as the timeline.
 - Confirmation before archiving or deleting.
 
-### 5. Mobile responsiveness follow-up
+### 4. Mobile responsiveness follow-up
 
 A responsiveness pass was done, but the owner reported issues on mobile before. Re-check at
 390px and 360px widths:
@@ -91,14 +88,14 @@ A responsiveness pass was done, but the owner reported issues on mobile before. 
 - The admin navigation and tables.
 - The lightbox controls.
 
-### 6. Map improvements
+### 5. Map improvements
 
 - Cluster pins when many moments share a location.
 - Optional filter by category or day.
 - A "fit all" button after the user pans away.
 - Consider a self-hosted tile option if Esri usage becomes a concern (must stay free).
 
-### 7. Media management
+### 6. Media management
 
 - Video thumbnails are not generated (`thumbKey` is null for videos). Generate a poster frame
   with ffmpeg or a similar free tool if available.
@@ -107,14 +104,14 @@ A responsiveness pass was done, but the owner reported issues on mobile before. 
 - Consider streaming large files instead of reading them fully into memory in
   `/api/media/[id]/file`.
 
-### 8. People and account improvements
+### 7. People and account improvements
 
 - Users can now edit their own name, email and password from `/account` (done).
 - Let users link their account to an existing `Person` profile themselves (currently admin
   only).
 - Person profile: show published contributions, not only trip history.
 
-### 9. Homepage and featured trip polish
+### 8. Homepage and featured trip polish
 
 - Preview the featured trip card in `/admin/site`.
 - Allow reordering or pinning multiple trips.
@@ -124,33 +121,33 @@ A responsiveness pass was done, but the owner reported issues on mobile before. 
 
 ## P3 — Lower priority / future ideas
 
-### 10. Export
+### 9. Export
 
 - PDF export of a trip as a photobook or document (mentioned in the original design as a
   later feature).
 - GPX export of the route.
 
-### 11. Offline / PWA
+### 10. Offline / PWA
 
 - Make selected trip content available offline (original design, later phase).
 
-### 12. Notifications
+### 11. Notifications
 
 - Notify trip managers when a contribution is submitted for review.
 
-### 13. Statistics
+### 12. Statistics
 
 - Summarise trips, countries, cities and locations on the homepage or a stats page.
 
-### 14. Trip templates
+### 13. Trip templates
 
 - Start a new trip from an existing structure.
 
-### 15. Reactions and favourites
+### 14. Reactions and favourites
 
 - Optional interaction on published content.
 
-### 16. AI features
+### 15. AI features
 
 - Later: describe photos, group them or suggest metadata. Must use free/self-hosted models
   only, per the owner's free-API rule.

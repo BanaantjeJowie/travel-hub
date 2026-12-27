@@ -82,3 +82,14 @@
 - Nieuwe component `PersonAvatar`: toont de profielfoto van het gekoppelde account (`/api/users/[id]/avatar/file`) en niets wanneer er geen account gekoppeld is of het account geen foto heeft.
 - Toegepast op `/people`, `/people/[slug]`, de reizigerslijst (`TravelersPanel`) en de reizigers bij momenten (`TripTimeline`); de bijbehorende queries (travels-pagina en travelers-API's) selecteren nu `user.avatarKey`/`user.id`. De oude person-avatarroute en `Person.avatarKey` blijven ongebruikt bestaan voor compatibiliteit.
 - Getest op dev: Joe Boone (gekoppeld account met foto) toont zijn foto op `/people`, zijn profielpagina en de reispagina; de vier andere personen (niet gekoppeld of zonder foto) tonen geen afbeelding.
+
+### 2026-12-27 — Stabiliteit, UX en beheer (ronde 2)
+- **Rate limiting** (`src/lib/rate-limit.ts`): login (10/10 min per e-mail), registratie (10/10 min per IP), wachtwoord wijzigen (10/15 min per gebruiker) en uploads (100/10 min per gebruiker); geeft 429.
+- **Uploadvalidatie op bestandsinhoud** (`sniffMime`/`isImageBuffer` in `media.ts`): bestandstype wordt uit de bytes bepaald; cover/avatar weigeren niet-afbeeldingen.
+- **Sessie-invalidatie**: `User.sessionVersion` (migratie `20261227120000_account_session_version`); wachtwoord wijzigen verhoogt de versie waardoor alle bestaande sessies ongeldig worden.
+- **Back-ups**: `scripts/backup.sh` (DB + media, 14 dagen retentie), dagelijkse cron op de host; herstel getest op een scratch-database (6 trips, 6 users, 43 events, 149 media) en de media-tar bevat 472 bestanden.
+- **Media-opruiming**: `scripts/cleanup-media.sh` (dry-run standaard; vond 21 niet-gerefereerde bestanden).
+- **ESLint** (`eslint.config.mjs`, `npm run lint` in CI) en een ongebruikte import opgeruimd.
+- **Publieke UX**: zoeken en filteren in momenten (tekst, categorie, reiziger), reisstatistieken (dagen, momenten, media, landen, steden, route in km), print/PDF-weergave `/travels/[slug]/print`, GPX-download `/api/trips/[id]/gpx`, momenten van een persoon op het profiel en klikbare reizigersnamen.
+- **Auditlog**: zoeken op actie, entiteit of gebruiker.
+- **Deploy**: `scripts/deploy.sh prod|dev`; migratie toegepast op dev en prod; alle wijzigingen gedeployed naar productie.

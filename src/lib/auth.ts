@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
+import { rateLimit } from "./rate-limit";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
@@ -18,6 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = String(credentials?.email ?? "").trim().toLowerCase();
         const password = String(credentials?.password ?? "");
         if (!email || !password) return null;
+        if (!rateLimit(`login:${email}`, 10, 10 * 60_000).ok) return null;
 
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user || !user.isActive) return null;
@@ -30,6 +32,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           name: user.name,
           role: user.globalRole,
+          sv: user.sessionVersion,
         };
       },
     }),
@@ -39,6 +42,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.uid = (user as { id: string }).id;
         token.role = (user as { role?: string }).role ?? "USER";
+        token.sv = (user as { sv?: number }).sv ?? 0;
       }
       return token;
     },
@@ -46,6 +50,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.id = String(token.uid ?? "");
         session.user.role = String(token.role ?? "USER");
+        session.user.sv = Number(token.sv ?? 0);
       }
       return session;
     },

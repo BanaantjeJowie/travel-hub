@@ -205,9 +205,10 @@ Unit tests use the built-in Node test runner via `tsx`: `npm test` runs `tests/*
 The minimum validation for any change:
 
 1. `npx prisma generate` if the schema changed.
-2. `npm run typecheck` (`tsc --noEmit`).
-3. `npm test`.
-4. `npm run build` (`next build`).
+2. `npm run lint`.
+3. `npm run typecheck` (`tsc --noEmit`).
+4. `npm test`.
+5. `npm run build` (`next build`).
 4. For UI changes: deploy to the host and check the affected page in a browser (the previous
    agent used Playwright scripts in `scripts/`, e.g. `screenshots.mjs`).
 5. For API changes: exercise the endpoint, including the unauthorized case (expect 401/403).

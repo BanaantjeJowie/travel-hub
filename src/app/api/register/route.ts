@@ -2,11 +2,14 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { registerSchema } from "@/lib/validation";
-import { handleError, jsonError } from "@/lib/http";
+import { handleError, jsonError, clientIp } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
 
 export async function POST(req: Request) {
   try {
+    const limit = rateLimit(`register:${clientIp(req) ?? "unknown"}`, 10, 10 * 60_000);
+    if (!limit.ok) return jsonError("Te veel pogingen. Probeer het later opnieuw.", 429);
     const parsed = registerSchema.safeParse(await req.json());
     if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
     const { token, name, password } = parsed.data;

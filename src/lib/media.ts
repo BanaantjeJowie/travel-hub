@@ -9,6 +9,33 @@ const VIDEO_MIMES = new Set(["video/mp4", "video/quicktime", "video/webm"]);
 
 export type MediaKind = "PHOTO" | "VIDEO";
 
+function ascii(buf: Buffer, start: number, end: number): string {
+  return buf.subarray(start, end).toString("latin1");
+}
+
+/** Detect the real MIME type from file bytes instead of trusting the client-supplied value. */
+export function sniffMime(buf: Buffer): string | null {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "image/jpeg";
+  if (buf[0] === 0x89 && ascii(buf, 1, 4) === "PNG") return "image/png";
+  if (ascii(buf, 0, 4) === "RIFF" && ascii(buf, 8, 12) === "WEBP") return "image/webp";
+  if (ascii(buf, 0, 4) === "GIF8") return "image/gif";
+  if (ascii(buf, 4, 8) === "ftyp") {
+    const major = ascii(buf, 8, 12);
+    if (["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(major)) return "image/heic";
+    if (major === "avif" || major === "avis") return "image/avif";
+    if (major === "qt  ") return "video/quicktime";
+    if (["isom", "iso2", "mp41", "mp42", "M4V ", "avc1", "3gp4", "3gp5"].includes(major)) return "video/mp4";
+  }
+  if (buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3) return "video/webm";
+  return null;
+}
+
+/** True when the sniffed real type is an image that Sharp can process. */
+export function isImageBuffer(buf: Buffer): boolean {
+  return ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/heic"].includes(sniffMime(buf) ?? "");
+}
+
 export function detectKind(mime: string): MediaKind | null {
   if (IMAGE_MIMES.has(mime)) return "PHOTO";
   if (VIDEO_MIMES.has(mime)) return "VIDEO";
@@ -32,8 +59,12 @@ export async function processUpload(
   originalName: string,
   mime: string,
 ): Promise<ProcessedMedia> {
+  const sniffed = sniffMime(buffer);
   const kind = detectKind(mime);
   if (!kind) throw new Error("Bestandstype niet ondersteund");
+  if (!sniffed || detectKind(sniffed) !== kind) {
+    throw new Error("Bestandsinhoud komt niet overeen met het bestandstype");
+  }
 
   const ext = extFromName(originalName) || (kind === "PHOTO" ? "jpg" : "mp4");
   const storageKey = newKey(kind === "PHOTO" ? "photos" : "videos", ext);

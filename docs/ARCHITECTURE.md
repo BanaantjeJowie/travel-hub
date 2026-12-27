@@ -434,6 +434,9 @@ See [`12-styling-thema.md`](12-styling-thema.md) for the palette tables.
 | `scripts/bookstack.py` | Sync `docs/*.md` (Dutch chapters + English handoff docs) to BookStack |
 | `scripts/seed-owner.mjs`, `seed-owner.sql` | Seed the Hub Owner (credentials from `SEED_OWNER_PASSWORD`) |
 | `scripts/dev-copy-prod.sh` | Copies the production DB and media volume into the dev stack |
+| `scripts/backup.sh` | Daily DB + media backup with 14-day retention (cron on host) |
+| `scripts/cleanup-media.sh` | Finds/removes media files without a DB row (dry-run default) |
+| `scripts/deploy.sh` | Local check → tarball → host build/up → health check for prod or dev |
 | `scripts/*.sh` | API smoke tests against a live instance (require `TEST_OWNER_PASSWORD`) |
 | `tests/*.test.ts` | Unit tests: Zod patch schemas, i18n, categories, geocoding |
 
@@ -446,6 +449,7 @@ See [`12-styling-thema.md`](12-styling-thema.md) for the palette tables.
 - The automated suite covers pure modules only; API routes are still verified by the manual
   shell smoke scripts.
 - API error messages are still Dutch.
+- Legacy models/APIs (`TripDay`, `Activity`, `Location`, `TripLocation`, `JournalEntry`, `Revision`) are still present.
 - The dev stack holds a copy of production data; keep it LAN-only.
 
 See [`TODO.md`](TODO.md) for the full list and priorities.

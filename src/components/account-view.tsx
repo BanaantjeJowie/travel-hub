@@ -89,6 +89,10 @@ export function AccountView({ user }: { user: AccountUser }) {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      window.setTimeout(() => {
+        router.push("/login");
+        router.refresh();
+      }, 1200);
     } finally {
       setPasswordBusy(false);
     }

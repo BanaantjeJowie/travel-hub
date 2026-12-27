@@ -48,6 +48,7 @@ model User {
   globalRole   GlobalRole @default(USER)
   isActive     Boolean    @default(true)
   avatarKey    String?
+  sessionVersion Int      @default(0)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
