@@ -32,7 +32,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const travelers = await prisma.tripTraveler.findMany({
     where: { tripId: id },
     orderBy: { createdAt: "asc" },
-    include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true } } },
+    include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true, user: { select: { id: true, avatarKey: true } } } } },
   });
   return NextResponse.json({ travelers });
 }
@@ -75,7 +75,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const traveler = await prisma.tripTraveler.create({
       data: { tripId: id, personId },
-      include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true } } },
+      include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true, user: { select: { id: true, avatarKey: true } } } } },
     });
     await audit("trip.traveler.add", { userId: user!.id, entity: "Trip", entityId: id, detail: { personId } });
     return NextResponse.json({ traveler }, { status: 201 });

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "./locale-provider";
 import type { PersonLite } from "@/lib/types";
+import { PersonAvatar } from "./person-avatar";
 
 export function TravelersPanel({
   tripId,
@@ -80,18 +81,7 @@ export function TravelersPanel({
                 key={tr.id}
                 className="inline-flex items-center gap-2 rounded-full border border-ink-950/15 bg-surface py-1 pl-1 pr-3"
               >
-                {tr.person.avatarKey ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/api/people/${tr.person.id}/avatar/file`}
-                    alt={tr.person.displayName}
-                    className="h-7 w-7 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-signal/15 text-xs font-semibold text-signal">
-                    {tr.person.displayName.slice(0, 1)}
-                  </span>
-                )}
+                <PersonAvatar person={tr.person} className="h-7 w-7" />
                 <span className="text-sm text-ink-800">{tr.person.displayName}</span>
                 {canEdit && (
                   <button

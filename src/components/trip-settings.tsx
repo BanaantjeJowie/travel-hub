@@ -65,17 +65,22 @@ export function TripSettings({
   users,
   people,
   canManage,
+  isHubOwner,
 }: {
   trip: Trip;
   users: Option[];
   people: Option[];
   canManage: boolean;
+  isHubOwner?: boolean;
 }) {
   const router = useRouter();
   const { t } = useLocale();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const [title, setTitle] = useState(trip.title);
   const [slug, setSlug] = useState(trip.slug);
@@ -130,6 +135,24 @@ export function TripSettings({
     setCoverUploading(false);
     setMessage(t("adm.ts.coverRemoved"));
     router.refresh();
+  }
+
+  async function deletePermanently() {
+    setDeleting(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/trips/${trip.id}?permanent=1`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? t("adm.ts.deleteFailed"));
+        return;
+      }
+      router.push("/admin/trips");
+      router.refresh();
+    } finally {
+      setDeleting(false);
+    }
   }
 
   async function call(url: string, method: string, body?: unknown) {
@@ -562,6 +585,58 @@ export function TripSettings({
               <p className="py-6 text-center text-sm text-ink-500">{t("adm.ts.noMembers")}</p>
             )}
           </div>
+        </div>
+      )}
+
+      {isHubOwner && (
+        <div className="mt-12 max-w-2xl rounded-2xl border border-signal-deep/30 bg-signal-deep/[0.04] p-5">
+          <h2 className="display text-xl text-signal-deep">{t("adm.ts.dangerTitle")}</h2>
+          <p className="mt-1 text-sm text-ink-500">{t("adm.ts.dangerHint")}</p>
+          {message && <p role="status" className="mt-3 text-sm text-signal-deep">{message}</p>}
+          {error && <p role="alert" className="mt-3 text-sm text-signal-deep">{error}</p>}
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="btn-quiet mt-4 border border-signal-deep/40 px-3 py-1.5 text-xs text-signal-deep"
+            >
+              {t("adm.ts.deletePermanent")}
+            </button>
+          ) : (
+            <div className="mt-4 space-y-3">
+              <label htmlFor="delete-confirm" className="label">
+                {t("adm.ts.deleteConfirmLabel", { slug: trip.slug })}
+              </label>
+              <input
+                id="delete-confirm"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                className="field"
+                autoComplete="off"
+              />
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  disabled={deleting || deleteConfirmText !== trip.slug}
+                  onClick={deletePermanently}
+                  className="btn-primary bg-signal-deep"
+                >
+                  {deleting ? t("adm.saving") : t("adm.ts.deletePermanentButton")}
+                </button>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => {
+                    setConfirmDelete(false);
+                    setDeleteConfirmText("");
+                  }}
+                  className="btn-ghost"
+                >
+                  {t("adm.cancel")}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

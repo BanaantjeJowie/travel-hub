@@ -23,6 +23,13 @@ Built for documenting trips as they happen and keeping them afterwards.
   `TRIP_ADMIN`, `PUBLISHER`, `PARTICIPANT`).
 - **Review workflow** — `DRAFT → PENDING → PUBLISHED | REJECTED`, with revisions for edits
   to already-published content.
+- **Permanent trip deletion** — the Hub Owner can permanently delete a trip (with all
+  moments, media and files) from the trip settings, protected by a slug confirmation.
+- **Account self-service** — signed-in users can update their own name and email and
+  change their password (current password required) on `/account`.
+- **Linked profile pictures** — when a person profile is linked to a user account, the
+  account's profile picture is shown on people pages and in traveler lists; people without
+  a linked account show no picture.
 - **Bilingual** — Dutch and English. Visitors switch in the header; the default is a site
   setting.
 - **Light and dark theme**, responsive down to 390px, and a built-in quick guide.

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getLocale } from "@/lib/settings";
 import { translate } from "@/lib/i18n";
+import { PersonAvatar } from "@/components/person-avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
   const person = await prisma.person.findUnique({
     where: { slug },
     include: {
+      user: { select: { id: true, avatarKey: true } },
       travelerTrips: {
         include: { trip: { select: { id: true, slug: true, title: true, isPublic: true, isArchived: true } } },
       },
@@ -31,18 +33,7 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
       <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_0.6fr]">
         <div>
           <div className="flex items-center gap-4">
-            {person.avatarKey ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`/api/people/${person.id}/avatar/file`}
-                alt={person.displayName}
-                className="h-14 w-14 rounded-full object-cover"
-              />
-            ) : (
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-signal/15 text-xl font-semibold text-signal">
-                {person.displayName.slice(0, 1)}
-              </span>
-            )}
+            <PersonAvatar person={person} className="h-14 w-14" />
             <h1 className="display text-5xl text-ink-950">{person.displayName}</h1>
           </div>
           {person.bio && <p className="mt-5 max-w-prose text-lg leading-relaxed text-ink-600">{person.bio}</p>}

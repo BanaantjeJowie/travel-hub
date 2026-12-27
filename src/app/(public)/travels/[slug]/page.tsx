@@ -43,19 +43,19 @@ export default async function TravelDetailPage({ params }: { params: Promise<{ s
         media: { where: canEdit ? {} : { status: "PUBLISHED" }, orderBy: { createdAt: "asc" } },
         author: { select: { name: true } },
         travelers: {
-          include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true } } },
+          include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true, user: { select: { id: true, avatarKey: true } } } } },
         },
       },
     }),
     prisma.tripTraveler.findMany({
       where: { tripId: trip.id },
       orderBy: { createdAt: "asc" },
-      include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true } } },
+      include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true, user: { select: { id: true, avatarKey: true } } } } },
     }),
     prisma.person.findMany({
       where: { isPublic: true },
       orderBy: { displayName: "asc" },
-      select: { id: true, slug: true, displayName: true, avatarKey: true },
+      select: { id: true, slug: true, displayName: true, avatarKey: true, user: { select: { id: true, avatarKey: true } } },
     }),
   ]);
 

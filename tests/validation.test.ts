@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { personPatchSchema, registerSchema, slugSchema, tripPatchSchema, tripSchema } from "../src/lib/validation";
+import { passwordChangeSchema, personPatchSchema, profileUpdateSchema, registerSchema, slugSchema, tripPatchSchema, tripSchema } from "../src/lib/validation";
 
 test("tripPatchSchema only returns supplied keys and applies no defaults", () => {
   const parsed = tripPatchSchema.parse({ title: "Nieuwe titel" });
@@ -43,4 +43,18 @@ test("registerSchema requires a password of at least 10 characters", () => {
     registerSchema.safeParse({ token: "0123456789", name: "Jan", password: "long-enough-pw" }).success,
     true,
   );
+});
+
+test("profileUpdateSchema normalises email and requires a name", () => {
+  const parsed = profileUpdateSchema.parse({ name: "  Jan Peeters  ", email: "  Jan@Example.COM " });
+  assert.equal(parsed.name, "Jan Peeters");
+  assert.equal(parsed.email, "jan@example.com");
+  assert.equal(profileUpdateSchema.safeParse({ name: "J", email: "jan@example.com" }).success, false);
+  assert.equal(profileUpdateSchema.safeParse({ name: "Jan", email: "not-an-email" }).success, false);
+});
+
+test("passwordChangeSchema requires current password and a 10-character new password", () => {
+  assert.equal(passwordChangeSchema.safeParse({ currentPassword: "old", newPassword: "123456789" }).success, false);
+  assert.equal(passwordChangeSchema.safeParse({ currentPassword: "", newPassword: "1234567890" }).success, false);
+  assert.equal(passwordChangeSchema.safeParse({ currentPassword: "old", newPassword: "1234567890" }).success, true);
 });

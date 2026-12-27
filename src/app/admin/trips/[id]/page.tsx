@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { getSessionUser, canManageTrip } from "@/lib/rbac";
+import { getSessionUser, canManageTrip, isHubOwner } from "@/lib/rbac";
 import { TripSettings } from "@/components/trip-settings";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +42,7 @@ export default async function AdminTripDetailPage({ params }: { params: Promise<
       users={JSON.parse(JSON.stringify(users))}
       people={JSON.parse(JSON.stringify(people))}
       canManage={canManage}
+      isHubOwner={isHubOwner(user)}
     />
   );
 }

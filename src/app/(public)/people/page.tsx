@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getLocale } from "@/lib/settings";
 import { translate } from "@/lib/i18n";
+import { PersonAvatar } from "@/components/person-avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export default async function PeoplePage() {
       displayName: true,
       bio: true,
       avatarKey: true,
+      user: { select: { id: true, avatarKey: true } },
       _count: { select: { travelerTrips: true } },
     },
   });
@@ -40,18 +42,7 @@ export default async function PeoplePage() {
           {people.map((p) => (
             <Link key={p.id} href={`/people/${p.slug}`} className="card card-hover group p-6">
               <div className="flex items-center gap-3">
-                {p.avatarKey ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/api/people/${p.id}/avatar/file`}
-                    alt={p.displayName}
-                    className="h-10 w-10 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-signal/15 text-sm font-semibold text-signal">
-                    {p.displayName.slice(0, 1)}
-                  </span>
-                )}
+                <PersonAvatar person={p} className="h-10 w-10" />
                 <p className="display text-2xl text-ink-950 group-hover:text-signal">{p.displayName}</p>
               </div>
               {p.bio && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-500">{p.bio}</p>}

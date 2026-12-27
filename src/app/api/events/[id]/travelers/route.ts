@@ -30,7 +30,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
 
     const traveler = await prisma.eventTraveler.create({
       data: { eventId: id, personId: body.personId },
-      include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true } } },
+      include: { person: { select: { id: true, slug: true, displayName: true, avatarKey: true, user: { select: { id: true, avatarKey: true } } } } },
     });
     await audit("event.traveler.add", { userId: user!.id, entity: "TimelineEvent", entityId: id, detail: body });
     return NextResponse.json({ traveler }, { status: 201 });

@@ -3,4 +3,5 @@ export type PersonLite = {
   slug: string;
   displayName: string;
   avatarKey: string | null;
+  user?: { id: string; avatarKey: string | null } | null;
 };

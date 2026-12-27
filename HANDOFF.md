@@ -470,3 +470,8 @@ the host), the baseline migration was marked applied, and a dev stack was create
 `~/travel-hub-dev` (port 3200) as a copy of production (DB + 472 media files) with
 `scripts/dev-copy-prod.sh`. Smoke scripts were run against dev; after the tests dev was
 reset to a clean copy of production.
+
+**Follow-up feature rounds (same day, deployed to production):** permanent trip deletion
+for the Hub Owner, account self-service (name/email/password, avatar upload) on `/account`,
+and account profile pictures for people linked to a user. Each round was tested on the dev
+stack (port 3200) before being deployed to `~/travel-hub`.

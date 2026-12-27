@@ -9,6 +9,7 @@ import { formatDate, formatTime } from "@/lib/i18n";
 import { useLocale } from "./locale-provider";
 import { TravelersPanel } from "./travelers-panel";
 import type { PersonLite } from "@/lib/types";
+import { PersonAvatar } from "./person-avatar";
 
 const TripMap = dynamic(() => import("./trip-map").then((m) => m.TripMap), {
   ssr: false,
@@ -845,18 +846,7 @@ function EventCard({
                 key={tr.id}
                 className="inline-flex items-center gap-1.5 rounded-full border border-ink-950/15 bg-paper px-2 py-1 text-xs text-ink-700"
               >
-                {tr.person.avatarKey ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/api/people/${tr.person.id}/avatar/file`}
-                    alt={tr.person.displayName}
-                    className="h-4 w-4 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-signal/15 text-[9px] font-semibold text-signal">
-                    {tr.person.displayName.slice(0, 1)}
-                  </span>
-                )}
+                <PersonAvatar person={tr.person} className="h-4 w-4" />
                 {tr.person.displayName}
                 {canEdit && (
                   <button

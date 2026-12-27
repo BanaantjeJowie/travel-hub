@@ -65,3 +65,20 @@
 - `NEXTAUTH_URL` op productie gezet naar `https://travelhub.banaantjejowie.com`; Prisma-migratiebaseline geregistreerd (`prisma migrate resolve --applied 00000000000000_init`, status: schema up to date).
 - Ontwikkelomgeving toegevoegd: `docker-compose.dev.yml` (project `travelhub-dev`, poort 3200, eigen volumes) in `~/travel-hub-dev`, gevuld als kopie van productie met `scripts/dev-copy-prod.sh` (database + media). Enkel LAN, niet via Cloudflare.
 - Smoke-tests draaien tegen dev via `BASE`, `TEST_OWNER_PASSWORD` en `COMPOSE`; dev daarna opnieuw gereset naar de productiekopie.
+
+### 2026-12-27 — Reizen definitief verwijderen (Hub Owner)
+- `DELETE /api/trips/[id]?permanent=1` verwijdert een reis definitief, uitsluitend voor de Hub Owner (andere gebruikers krijgen 403). Zonder `permanent` archiveert dezelfde route zoals voorheen.
+- Afhankelijke rijen (momenten, media, leden, reizigers, uitnodigingen, dagen, locaties) verdwijnen via `onDelete: Cascade`; mediabestanden (origineel, thumb, web, cover) worden van de media-volume verwijderd. Actie wordt gelogd als `trip.delete` met detail.
+- In de reisinstellingen staat voor de Hub Owner een «Gevarenzone» met slug-bevestiging.
+- Getest op de dev-omgeving (poort 3200): kleine voorbeeldreis aangemaakt, door een gewone gebruiker 403, door de Hub Owner definitief verwijderd (DB-rijen en 4 mediabestanden weg, auditlog aanwezig); daarna is dev opnieuw naar de productiekopie gereset.
+
+### 2026-12-27 — Accountbeheer voor gebruikers
+- Nieuwe API's `PATCH /api/me` (eigen naam en e-mail wijzigen, uniek e-mailadres afgedwongen met 409) en `POST /api/me/password` (wachtwoord wijzigen met controle van het huidige wachtwoord en minimum 10 tekens).
+- `/account` is omgebouwd naar een vertaalde clientweergave (`AccountView`) met profielformulier, wachtwoordformulier (met bevestiging) en de bestaande profielfoto-uploader. Auditacties `user.profile.update` en `user.password.change`.
+- Validatieschema's `profileUpdateSchema` en `passwordChangeSchema` toegevoegd met unittests.
+- Getest op dev: 200 op eigen gegevens, 409 bij bezet e-mailadres, 400 bij fout huidig of te kort nieuw wachtwoord, login met oud wachtwoord faalt, login met nieuw e-mailadres/wachtwoord slaagt; daarna dev gereset naar productiekopie.
+
+### 2026-12-27 — Profielfoto's van gekoppelde accounts bij personen
+- Nieuwe component `PersonAvatar`: toont de profielfoto van het gekoppelde account (`/api/users/[id]/avatar/file`) en niets wanneer er geen account gekoppeld is of het account geen foto heeft.
+- Toegepast op `/people`, `/people/[slug]`, de reizigerslijst (`TravelersPanel`) en de reizigers bij momenten (`TripTimeline`); de bijbehorende queries (travels-pagina en travelers-API's) selecteren nu `user.avatarKey`/`user.id`. De oude person-avatarroute en `Person.avatarKey` blijven ongebruikt bestaan voor compatibiliteit.
+- Getest op dev: Joe Boone (gekoppeld account met foto) toont zijn foto op `/people`, zijn profielpagina en de reispagina; de vier andere personen (niet gekoppeld of zonder foto) tonen geen afbeelding.

@@ -109,8 +109,7 @@ A responsiveness pass was done, but the owner reported issues on mobile before. 
 
 ### 8. People and account improvements
 
-- Let users edit their own name and password from `/account` (currently only the hub admin
-  can change them).
+- Users can now edit their own name, email and password from `/account` (done).
 - Let users link their account to an existing `Person` profile themselves (currently admin
   only).
 - Person profile: show published contributions, not only trip history.
