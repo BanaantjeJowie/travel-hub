@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getSessionUser, isHubAdmin } from "@/lib/rbac";
 import { PeopleAdmin } from "@/components/people-admin";
+import { AdminPageHeader } from "@/components/admin-page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -14,12 +15,7 @@ export default async function AdminPeoplePage() {
 
   return (
     <div>
-      <span className="chip">Hubbeheer</span>
-      <h1 className="display mt-4 text-4xl text-ink-950">Personen</h1>
-      <p className="mt-3 max-w-xl text-sm text-ink-500">
-        Personen bestaan onafhankelijk van accounts. Een persoon kan als reiziger aan reizen gekoppeld worden zonder
-        ooit in te loggen.
-      </p>
+      <AdminPageHeader chip="admin.hub" title="admin.people" description="adm.people.subtitle" />
       <PeopleAdmin people={JSON.parse(JSON.stringify(people))} canManage={admin} />
     </div>
   );

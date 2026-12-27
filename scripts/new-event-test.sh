@@ -1,13 +1,15 @@
 #!/bin/bash
 set -e
-BASE=http://localhost:3100
+BASE="${BASE:-http://localhost:3100}"
+TEST_OWNER_EMAIL="${TEST_OWNER_EMAIL:-owner@travelhub.local}"
+: "${TEST_OWNER_PASSWORD:?Set TEST_OWNER_PASSWORD (wachtwoord van het testaccount)}"
 cd /tmp
 rm -f c.txt
 CSRF=$(curl -s -c c.txt $BASE/api/auth/csrf | sed 's/.*"csrfToken":"\([^"]*\)".*/\1/')
 curl -s -b c.txt -c c.txt -o /dev/null -X POST $BASE/api/auth/callback/credentials \
   --data-urlencode "csrfToken=$CSRF" \
-  --data-urlencode "email=owner@travelhub.local" \
-  --data-urlencode "password=ChangeMeNow!2027" \
+  --data-urlencode "email=$TEST_OWNER_EMAIL" \
+  --data-urlencode "password=$TEST_OWNER_PASSWORD" \
   --data-urlencode "callbackUrl=$BASE/admin"
 
 echo "== create event with locationName =="

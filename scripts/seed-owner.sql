@@ -1,5 +1,11 @@
+-- Creates the initial Hub Owner and a starter trip without storing a password hash in Git.
+-- Usage:
+--   docker compose exec -T db psql -U travelhub -d travelhub \
+--     -v email=owner@travelhub.local -v pw="$SEED_OWNER_PASSWORD" < scripts/seed-owner.sql
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 INSERT INTO "User" (id, email, name, "passwordHash", "globalRole", "isActive", "createdAt", "updatedAt")
-VALUES ('owner1', 'owner@travelhub.local', 'Hub Owner', '$2b$12$lh00u69MsSkiivBtr7jbMeSp0m.DtZ8x1s9huEoaorALXBcQJQPpK', 'HUB_OWNER', true, now(), now())
+VALUES ('owner1', :'email', 'Hub Owner', crypt(:'pw', gen_salt('bf', 12)), 'HUB_OWNER', true, now(), now())
 ON CONFLICT (email) DO NOTHING;
 
 INSERT INTO "Trip" (id, slug, title, summary, description, "startDate", "endDate", timezone, countries, cities, "isPublic", "isArchived", "requireApproval", "createdAt", "updatedAt")

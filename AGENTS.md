@@ -113,8 +113,11 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - Prisma 7 with `@prisma/adapter-pg`. The datasource URL lives in `prisma.config.ts` and
   `DATABASE_URL`, not in `schema.prisma`.
 - Run `npx prisma generate` after every schema change.
-- There is no migration history yet. On the host, apply schema changes with SQL files piped
-  into `psql` (see `HANDOFF.md` §5.4). Never inline SQL with double quotes over SSH.
+- The baseline lives in `prisma/migrations/00000000000000_init`. For new schema changes,
+  create a migration (`prisma migrate dev`, or `prisma migrate diff` when no database is
+  available). On the existing host database the baseline must be marked applied once
+  (`prisma migrate resolve --applied 00000000000000_init`); until then, apply SQL files
+  piped into `psql` (see `HANDOFF.md` §5.4). Never inline SQL with double quotes over SSH.
 - Use `cuid()` ids (Prisma default). Slugs are lowercase, hyphenated, validated by
   `slugSchema`.
 
@@ -150,7 +153,7 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - The visitor's choice is stored in `localStorage` under `th-locale`; the admin setting is
   only the default.
 - When adding a UI string, add it to both dictionaries and use a `DictKey`.
-- Known gap: much of the admin UI is still hard-coded Dutch (see `docs/TODO.md`).
+- The admin UI is translated too; API error messages remain Dutch (see `docs/TODO.md`).
 
 ### Theme
 
@@ -198,22 +201,26 @@ Full detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## 6. Testing and validation
 
-There is no unit-test framework configured. The minimum validation for any change:
+Unit tests use the built-in Node test runner via `tsx`: `npm test` runs `tests/*.test.ts`.
+The minimum validation for any change:
 
 1. `npx prisma generate` if the schema changed.
 2. `npm run typecheck` (`tsc --noEmit`).
-3. `npm run build` (`next build`).
+3. `npm test`.
+4. `npm run build` (`next build`).
 4. For UI changes: deploy to the host and check the affected page in a browser (the previous
    agent used Playwright scripts in `scripts/`, e.g. `screenshots.mjs`).
 5. For API changes: exercise the endpoint, including the unauthorized case (expect 401/403).
 
 Existing shell smoke scripts in `scripts/` (`smoke.sh`, `authz-test.sh`,
 `event-publish-test.sh`, `new-event-test.sh`, `timeline-test.sh`, `workflow-test.sh`,
-`revision-test.sh`) run against a live instance and assume the seeded owner account. They
-are not part of CI.
+`revision-test.sh`) run against a live instance and read credentials from the environment
+(`TEST_OWNER_EMAIL`, `TEST_OWNER_PASSWORD`); no passwords are stored in the repo. They are
+not part of CI.
 
-CI (`.github/workflows/ci.yml`) runs `npm ci`, `prisma generate`, `typecheck` and `build` on
-Node 22 with dummy environment variables. Keep it green.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `prisma generate`, `typecheck`, `test` and
+`build` on Node 22 with dummy environment variables. The build step retries once to absorb
+the known `next/font` Google Fonts fetch flake. Keep it green.
 
 When adding tests, prefer focused cases for behaviour you introduce or fix, in existing test
 files where possible.
@@ -227,7 +234,7 @@ files where possible.
 - The RBAC rules in `src/lib/rbac.ts` and the role names.
 - The approval workflow states and transitions.
 - The colour palette and typography (the owner chose them after rejecting an earlier palette).
-- The deployment topology (Docker host, port 3100, volumes, no local Docker).
+- The deployment topology: Docker host, production on port 3100 (`~/travel-hub`), development on port 3200 (`~/travel-hub-dev`, `docker-compose.dev.yml`, LAN-only copy of production), no local Docker.
 - The choice of external services (free and keyless only).
 - The Dutch documentation chapters and their BookStack sync.
 - The public URL structure (`/travels/[slug]`, `/people/[slug]`, `/admin/...`).
@@ -241,7 +248,8 @@ files where possible.
 
 1. Edit `prisma/schema.prisma`.
 2. `npx prisma generate`.
-3. Write a SQL migration file and apply it on the host (see `HANDOFF.md` §5.4).
+3. Add a migration under `prisma/migrations/` or, while the baseline is not yet marked
+   applied, a SQL file applied on the host (see `HANDOFF.md` §5.4).
 4. Update `src/lib/validation.ts` (both the create schema and the `*PatchSchema` if needed).
 5. Update the API route and the relevant component.
 6. Typecheck, build, deploy, verify.
@@ -265,8 +273,11 @@ On the Docker host, with `BOOKSTACK_URL` and `BOOKSTACK_TOKEN` set:
 cd ~/travel-hub/docs-sync && python3 bookstack.py
 ```
 
-The script expects a `docs/` subfolder relative to the working directory. It updates the
-book "Travel Hub" inside the shelf "Projecten".
+The script expects a `docs/` subfolder relative to the working directory and updates every
+page in the book "Travel Hub" inside the shelf "Projecten" — the 13 Dutch chapters plus the
+English handoff docs (`ARCHITECTURE.md`, `DECISIONS.md`, `TODO.md`, `HANDOFF.md`,
+`AGENTS.md`). When adding a doc that must be published, register it in the chapter list at
+the top of `scripts/bookstack.py`.
 
 ---
 

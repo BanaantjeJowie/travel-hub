@@ -93,20 +93,31 @@ Brussels → Beijing → Shenyang → Shanghai → Suzhou → Hangzhou), built f
 
 ### Repository
 
-- Branch `main`, tracking `origin/main`, working tree clean apart from the new handoff docs.
-- Two commits: `5a5b414` (initial commit) and `521df47` (CI workflow).
-- 159 tracked files. No other branches.
-- CI (`.github/workflows/ci.yml`) runs `npm ci`, `prisma generate`, `typecheck`, `build` on
-  Node 22 with dummy env vars.
+- Branch `main`, tracking `origin/main`.
+- Three pushed commits: `5a5b414` (initial commit), `521df47` (CI workflow) and `3b5a0a1`
+  (handoff docs). The working tree additionally contains the **uncommitted 2026-12-27
+  maintenance round** described in §8.
+- No other branches.
+- CI (`.github/workflows/ci.yml`) runs `npm ci`, `prisma generate`, `typecheck`, `test`,
+  `build` on Node 22 with dummy env vars. The build retries once on the Google Fonts flake.
+- Unit tests live in `tests/` and run with `npm test` (Node test runner via `tsx`).
 
 ### Live deployment
 
-- Docker host: `bananafin@192.168.0.115`, project directory `~/travel-hub` (SSH is
-  passwordless from the previous dev machine).
-- Containers `travel-hub-app-1` and `travel-hub-db-1` are healthy.
-- `/api/health` returns `200 {"ok":true}` on both the LAN address and the public hostname.
-- PostgreSQL is only on the internal Docker network; only port 3100 is published.
-- Media lives on the `travelhub_media` Docker volume (`/app/storage`).
+- Docker host: `bananafin@192.168.0.115`, production directory `~/travel-hub`, development
+  directory `~/travel-hub-dev` (SSH works via the `bananafin-kh` alias).
+- Production containers `travel-hub-app-1` and `travel-hub-db-1` are healthy; dev containers
+  `travelhub-dev-app-1` and `travelhub-dev-db-1` are healthy too.
+- `/api/health` returns `200 {"ok":true}` on the LAN address, the public hostname and dev
+  (`:3200`).
+- PostgreSQL is only on the internal Docker network; only port 3100 (prod) and 3200 (dev)
+  are published.
+- Media lives on the `travelhub_media` Docker volume (`/app/storage`); dev uses
+  `travelhub-dev_travelhub_dev_media`.
+- `NEXTAUTH_URL` on the host is `https://travelhub.banaantjejowie.com`; the baseline
+  migration is marked applied on the host database (`prisma migrate status` is clean).
+- Dev stack: `docker-compose.dev.yml` in `~/travel-hub-dev`; copy production data with
+  `bash scripts/dev-copy-prod.sh`. Dev is LAN-only and never routed through Cloudflare.
 
 ### Database state
 
@@ -142,7 +153,7 @@ Site settings (`Setting` key `site`): `locale: "nl"`, `featuredTripId` = the Chi
 - Public site: home (featured trip + grid), `/travels`, `/travels/[slug]`, `/people`,
   `/people/[slug]`, `/login`, `/invite`, `/account`.
 - Admin: dashboard, trips, trip settings, review queue, people, locations, users, invites,
-  audit log, site settings.
+  audit log, site settings — all translated NL/EN.
 - One-page timeline editor for publishers: add/edit/delete moments, upload photos and videos,
   edit trip intro/info/summary, upload/remove cover, submit for approval, attach travelers.
 - Route map (Leaflet + Esri tiles) with category-coloured pins, dashed ghost trail with
@@ -156,13 +167,16 @@ Site settings (`Setting` key `site`): `locale: "nl"`, `featuredTripId` = the Chi
 - Light/dark theme (`localStorage` key `th-theme`), responsive down to ~390px.
 - Help dialog (quick guide) in the header.
 - Video playback with HTTP Range support.
-- BookStack sync: book "Travel Hub" (id 49) inside shelf "Projecten" (id 74), 13 chapters.
+- BookStack sync: book "Travel Hub" (id 49) inside shelf "Projecten" (id 74), 13 Dutch
+  chapters plus the English handoff docs.
 
 ### What is not done
 
-See [`docs/TODO.md`](docs/TODO.md). Highlights: no Prisma migration history, legacy
-models/APIs still present, unused components, admin UI largely untranslated, `NEXTAUTH_URL`
-still points at the LAN IP, no automated test suite beyond shell smoke scripts.
+See [`docs/TODO.md`](docs/TODO.md). Highlights: the migration baseline still has to be
+marked applied on the host database, legacy models/APIs are still present (owner decision),
+API error messages are still Dutch, the test suite covers pure modules only, and the shell
+smoke scripts still reference old demo data (some assertions return 404 on the current
+production dataset).
 
 ---
 
@@ -315,7 +329,7 @@ There is no local database requirement for typecheck/build. For a local database
 
 1. Make changes locally.
 2. If `prisma/schema.prisma` changed: `npx prisma generate`.
-3. `npx tsc --noEmit` and `npx next build`.
+3. `npm run typecheck`, `npm test` and `npm run build`.
 4. Package the source (exclude build output, dependencies, media, git, scratch):
    ```bash
    tar --exclude=node_modules --exclude=.next --exclude=storage --exclude=.git \
@@ -332,14 +346,21 @@ There is no local database requirement for typecheck/build. For a local database
 
 **Known flake:** the Docker build occasionally fails fetching Google Fonts for `next/font`
 (`TypeError: Cannot read properties of null (reading '1')` in
-`@next/font/dist/google/loader.js`). Retry the build; it is not a code problem.
+`@next/font/dist/google/loader.js`). The Dockerfile and CI now retry the build once
+automatically; if it still fails, retry manually. It is not a code problem.
 
 ### 5.4 Database changes
 
-There is **no Prisma migration history** in the repo. The schema is applied with
-`prisma db push` locally and with hand-written SQL on the host.
+The initial migration baseline is in `prisma/migrations/00000000000000_init/migration.sql`.
+New schema changes should become Prisma migrations (`npx prisma migrate dev --name <name>`
+locally, or `prisma migrate diff` when no database is available). The **existing host
+database** still has to be marked as being on the baseline once, with the owner's approval:
 
-To change the schema on the live database:
+```bash
+cd ~/travel-hub && docker compose exec -T app npx prisma migrate resolve --applied 00000000000000_init
+```
+
+Until that is done (or for a hotfix), apply hand-written SQL on the host:
 
 1. Write a `.sql` file locally.
 2. `scp` it to `~/travel-hub/` on the host.
@@ -371,18 +392,15 @@ use a file.
 
 ### 5.6 Recommended first task
 
-**Stabilise the data layer before adding features.** Specifically:
+The maintenance round (§8) already removed the hard-coded passwords, dead code and the
+missing migration baseline, and added a first unit-test suite. What remains, in order:
 
-1. Introduce a real Prisma migration baseline (`prisma migrate diff` / `migrate dev`) so
-   schema changes are reproducible instead of hand-written SQL.
-2. Decide with the owner whether the legacy models (`TripDay`, `Activity`, `Location`,
+1. Decide with the owner whether the legacy models (`TripDay`, `Activity`, `Location`,
    `TripLocation`, `JournalEntry`, `Revision`) and their APIs should be removed or kept.
-3. Remove or wire up the unused components (`media-grid.tsx`, `resumable-uploader.tsx`,
-   `rate-limit.ts`) and the chunked upload routes.
-
-After that, the highest-value user-facing work is in [`docs/TODO.md`](docs/TODO.md):
-finishing the i18n coverage of the admin UI, fixing `NEXTAUTH_URL` for the public hostname,
-and adding a minimal automated test suite.
+2. Then the user-facing work in [`docs/TODO.md`](docs/TODO.md): broader tests,
+   backup/restore verification, trip settings UI.
+3. Use `~/travel-hub-dev` (port 3200) for testing; reset it to production data with
+   `scripts/dev-copy-prod.sh`.
 
 ---
 
@@ -394,8 +412,9 @@ and adding a minimal automated test suite.
 | SSH to Docker host | `bananafin@192.168.0.115` | Passwordless from the old dev machine; Hermes needs its own key |
 | Host project dir | `~/travel-hub` | Contains `.env`, `docker-compose.yml`, source |
 | Host `.env` | `~/travel-hub/.env` | `POSTGRES_*`, `AUTH_SECRET`, `NEXTAUTH_URL`, `APP_PORT`, `BOOKSTACK_URL`, `BOOKSTACK_TOKEN` |
-| BookStack | `http://localhost:6875` on the host | Book "Travel Hub" (49), shelf "Projecten" (74) |
-| Public hostname | `https://travelhub.banaantjejowie.com` | Returns 200; `NEXTAUTH_URL` on the host still points at the LAN IP — see TODO |
+| BookStack | `http://localhost:6875` on the host | Book "Travel Hub" (49), shelf "Projecten" (74); sync script publishes the 13 Dutch chapters + English handoff docs |
+| Public hostname | `https://travelhub.banaantjejowie.com` | Returns 200; `NEXTAUTH_URL` on the host points at this hostname |
+| Dev stack | `~/travel-hub-dev` on the host | `docker-compose.dev.yml`, port 3200, LAN-only; DB/media copied from prod via `scripts/dev-copy-prod.sh` |
 | Node version | 22 | Matches Dockerfile and CI |
 | Test accounts | In the live database | Ask the owner for credentials; do not store them in the repo |
 
@@ -410,6 +429,44 @@ and adding a minimal automated test suite.
   descriptions), which is the practical source of truth for the sample trip.
 - Some intermediate reasoning from the earlier sessions exists only as checkpoint summaries;
   the decisions themselves are recorded in `docs/DECISIONS.md` and `docs/11-beslissingen.md`.
-- The exact reason the public hostname returns 200 while `docs/04-netwerk-cloudflare.md`
-  says no tunnel was configured is unknown. It is likely an existing Cloudflare Tunnel rule
-  added outside the agent's session. Verify with the owner before changing `NEXTAUTH_URL`.
+- The public hostname is served by a Cloudflare Tunnel managed by the owner (documented in
+  `docs/04-netwerk-cloudflare.md`); `NEXTAUTH_URL` now points at it.
+
+---
+
+## 8. Maintenance round — 2026-12-27 (uncommitted in the working tree)
+
+After the handoff, a clean-up round was done on Hermes:
+
+- **Secrets:** removed the hard-coded default seed password and the
+  committed bcrypt hash from `.env.example`, `prisma/seed.ts`, `scripts/seed-owner.mjs`,
+  `scripts/seed-owner.sql`, the demo/sample/screenshot scripts and the shell smoke tests.
+  They now require `SEED_OWNER_PASSWORD`, `TEST_OWNER_PASSWORD` or `OWNER_PASSWORD`;
+  `seed-owner.sql` hashes the psql variable `:pw` with `pgcrypto`.
+- **Dead code:** deleted `src/components/media-grid.tsx`,
+  `src/components/resumable-uploader.tsx`, `src/lib/rate-limit.ts`,
+  `/api/upload/chunk` and `/api/upload/complete` (no importers).
+- **Migrations:** added the baseline migration `prisma/migrations/00000000000000_init` +
+  `migration_lock.toml`, generated with `prisma migrate diff --from-empty`.
+- **Tests:** added `tests/` (validation patch schemas, i18n/categories, geocoding) and the
+  `npm test` script; CI runs `npm test`.
+- **CI/Docker:** build step retries once on the Google Fonts fetch flake.
+- **Admin i18n:** translated the admin pages and components (dashboard, trips, review
+  queue, trip settings, users, people, invites, locations, invite form, avatar uploader)
+  using `useLocale()`/`translate()` and new `adm.*` keys in `src/lib/i18n.ts`.
+- **Docs:** corrected `docs/04-netwerk-cloudflare.md` (tunnel/hostname and `NEXTAUTH_URL`),
+  installation/development/README/Ops docs ([`docs/TODO.md`](docs/TODO.md),
+  [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), `AGENTS.md`, this file), and extended
+  `scripts/bookstack.py` to publish the English handoff docs alongside the Dutch chapters.
+  BookStack was re-synced.
+
+Verified locally: `npm ci`, `prisma generate`, `prisma validate`, `npm run typecheck`,
+`npm test` (13 tests), `npm run build` all succeed.
+
+**Deployment (same round):** the tarball was deployed to `~/travel-hub`; the app container
+was rebuilt and is healthy; `/api/health` returns 200 on LAN, public hostname and dev.
+`NEXTAUTH_URL` was set to `https://travelhub.banaantjejowie.com` (backup of `.env` kept on
+the host), the baseline migration was marked applied, and a dev stack was created in
+`~/travel-hub-dev` (port 3200) as a copy of production (DB + 472 media files) with
+`scripts/dev-copy-prod.sh`. Smoke scripts were run against dev; after the tests dev was
+reset to a clean copy of production.

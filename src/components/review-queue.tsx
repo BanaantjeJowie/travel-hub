@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "./locale-provider";
 
 type Media = {
   id: string;
@@ -50,6 +51,7 @@ export function ReviewQueue({
   events: Event[];
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<Record<string, string>>({});
 
@@ -89,8 +91,8 @@ export function ReviewQueue({
   if (media.length === 0 && entries.length === 0 && revisions.length === 0 && events.length === 0) {
     return (
       <div className="mt-10 rounded-2xl border border-dashed rule px-6 py-16 text-center">
-        <p className="display text-xl text-ink-700">Niets te beoordelen</p>
-        <p className="mt-2 text-sm text-ink-500">Alle bijdragen zijn verwerkt.</p>
+        <p className="display text-xl text-ink-700">{t("adm.review.emptyTitle")}</p>
+        <p className="mt-2 text-sm text-ink-500">{t("adm.review.emptyBody")}</p>
       </div>
     );
   }
@@ -99,7 +101,7 @@ export function ReviewQueue({
     <div className="mt-10 space-y-10">
       {events.length > 0 && (
         <section>
-          <h2 className="display text-2xl text-ink-950">Tijdlijnmomenten ({events.length})</h2>
+          <h2 className="display text-2xl text-ink-950">{t("adm.review.events")} ({events.length})</h2>
           <div className="mt-4 space-y-4">
             {events.map((e) => (
               <div key={e.id} className="card p-5">
@@ -110,7 +112,7 @@ export function ReviewQueue({
                 {e.body && <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-ink-600">{e.body}</p>}
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <input
-                    placeholder="Feedback (optioneel)"
+                    placeholder={t("adm.feedback")}
                     value={note[e.id] ?? ""}
                     onChange={(ev) => setNote((p) => ({ ...p, [e.id]: ev.target.value }))}
                     className="field max-w-xs text-xs"
@@ -156,7 +158,7 @@ export function ReviewQueue({
                     </p>
                   </div>
                   <input
-                    placeholder="Feedback (optioneel)"
+                    placeholder={t("adm.feedback")}
                     value={note[m.id] ?? ""}
                     onChange={(e) => setNote((p) => ({ ...p, [m.id]: e.target.value }))}
                     className="field text-xs"
@@ -188,10 +190,8 @@ export function ReviewQueue({
 
       {revisions.length > 0 && (
         <section>
-          <h2 className="display text-2xl text-ink-950">Revisies ({revisions.length})</h2>
-          <p className="mt-1 text-sm text-ink-500">
-            Wijzigingen aan reeds gepubliceerde inhoud. De huidige publieke versie blijft zichtbaar tot goedkeuring.
-          </p>
+          <h2 className="display text-2xl text-ink-950">{t("adm.review.revisions")} ({revisions.length})</h2>
+          <p className="mt-1 text-sm text-ink-500">{t("adm.review.revisionsHint")}</p>
           <div className="mt-4 space-y-4">
             {revisions.map((r) => (
               <div key={r.id} className="card p-5">
@@ -203,7 +203,7 @@ export function ReviewQueue({
                 </pre>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <input
-                    placeholder="Feedback (optioneel)"
+                    placeholder={t("adm.feedback")}
                     value={note[r.id] ?? ""}
                     onChange={(ev) => setNote((p) => ({ ...p, [r.id]: ev.target.value }))}
                     className="field max-w-xs text-xs"
@@ -233,7 +233,7 @@ export function ReviewQueue({
 
       {entries.length > 0 && (
         <section>
-          <h2 className="display text-2xl text-ink-950">Verslagen ({entries.length})</h2>
+          <h2 className="display text-2xl text-ink-950">{t("adm.review.entries")} ({entries.length})</h2>
           <div className="mt-4 space-y-4">
             {entries.map((e) => (
               <div key={e.id} className="card p-5">
@@ -244,7 +244,7 @@ export function ReviewQueue({
                 <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm leading-relaxed text-ink-600">{e.body}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <input
-                    placeholder="Feedback (optioneel)"
+                    placeholder={t("adm.feedback")}
                     value={note[e.id] ?? ""}
                     onChange={(ev) => setNote((p) => ({ ...p, [e.id]: ev.target.value }))}
                     className="field max-w-xs text-xs"

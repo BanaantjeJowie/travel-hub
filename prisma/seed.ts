@@ -8,13 +8,16 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   const email = (process.env.SEED_OWNER_EMAIL ?? "owner@travelhub.local").toLowerCase();
-  const password = process.env.SEED_OWNER_PASSWORD ?? "ChangeMeNow!2027";
+  const password = process.env.SEED_OWNER_PASSWORD;
   const name = process.env.SEED_OWNER_NAME ?? "Hub Owner";
 
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     console.log(`Owner ${email} bestaat al.`);
   } else {
+    if (!password || password.length < 8) {
+      throw new Error("Set SEED_OWNER_PASSWORD (min. 8 tekens) om de Hub Owner aan te maken.");
+    }
     const passwordHash = await bcrypt.hash(password, 12);
     await prisma.user.create({
       data: { email, name, passwordHash, globalRole: "HUB_OWNER" },

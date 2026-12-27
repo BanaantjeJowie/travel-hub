@@ -2,7 +2,11 @@ import sharp from "sharp";
 
 const BASE = process.env.BASE_URL ?? "http://192.168.0.115:3100";
 const EMAIL = process.env.OWNER_EMAIL ?? "owner@travelhub.local";
-const PASSWORD = process.env.OWNER_PASSWORD ?? "ChangeMeNow!2027";
+const PASSWORD = process.env.OWNER_PASSWORD;
+if (!PASSWORD) {
+  console.error("Set OWNER_PASSWORD voordat je dit script uitvoert.");
+  process.exit(1);
+}
 const AUTHOR_ID = process.env.AUTHOR_ID ?? "cmy0qish4002701qpfkcrc97h";
 
 const SLUG = "vives-china-2027-itinerary";

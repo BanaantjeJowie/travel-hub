@@ -2,6 +2,12 @@ import { chromium } from "playwright";
 import fs from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://192.168.0.115:3100";
+const EMAIL = process.env.OWNER_EMAIL ?? "owner@travelhub.local";
+const PASSWORD = process.env.OWNER_PASSWORD;
+if (!PASSWORD) {
+  console.error("Set OWNER_PASSWORD voordat je dit script uitvoert.");
+  process.exit(1);
+}
 const OUT = "screenshots4";
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -34,8 +40,8 @@ await shot(page, "dark-travels");
 
 // Admin dark
 await page.goto(BASE + "/login", { waitUntil: "networkidle" });
-await page.fill("#email", "owner@travelhub.local");
-await page.fill("#password", "ChangeMeNow!2027");
+await page.fill("#email", EMAIL);
+await page.fill("#password", PASSWORD);
 await page.click('button[type="submit"]');
 await page.waitForURL("**/admin", { timeout: 20000 });
 await shot(page, "dark-admin");

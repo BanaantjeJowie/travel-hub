@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import type { DictKey } from "@/lib/i18n";
+import { useLocale } from "./locale-provider";
 
 type Trip = {
   id: string;
@@ -37,11 +39,11 @@ type Trip = {
 
 type Option = { id: string; name?: string; displayName?: string; email?: string };
 
-const ROLE_LABELS: Record<string, string> = {
-  TRIP_OWNER: "Reiseigenaar",
-  TRIP_ADMIN: "Reisbeheerder",
-  PUBLISHER: "Publisher",
-  PARTICIPANT: "Deelnemer",
+const ROLE_LABELS: Record<string, DictKey> = {
+  TRIP_OWNER: "adm.ts.role.owner",
+  TRIP_ADMIN: "adm.ts.role.admin",
+  PUBLISHER: "adm.ts.role.publisher",
+  PARTICIPANT: "adm.ts.role.participant",
 };
 
 function toDateInput(value: string | null): string {
@@ -70,6 +72,7 @@ export function TripSettings({
   canManage: boolean;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -111,9 +114,9 @@ export function TripSettings({
       const res = await fetch(`/api/trips/${trip.id}/cover`, { method: "POST", body: form });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "Omslagfoto uploaden mislukt");
+        setError(data.error ?? t("adm.ts.coverFailed"));
       } else {
-        setMessage("Omslagfoto bijgewerkt");
+        setMessage(t("adm.ts.coverUpdated"));
         router.refresh();
       }
     } finally {
@@ -125,7 +128,7 @@ export function TripSettings({
     setCoverUploading(true);
     await fetch(`/api/trips/${trip.id}/cover`, { method: "DELETE" });
     setCoverUploading(false);
-    setMessage("Omslagfoto verwijderd");
+    setMessage(t("adm.ts.coverRemoved"));
     router.refresh();
   }
 
@@ -141,7 +144,7 @@ export function TripSettings({
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setError(data.error ?? "Actie mislukt");
+      setError(data.error ?? t("adm.failed"));
       return null;
     }
     router.refresh();
@@ -166,7 +169,7 @@ export function TripSettings({
       requireApproval,
       authorId: authorId || null,
     });
-    if (data) setMessage("Opgeslagen");
+    if (data) setMessage(t("adm.saved"));
   }
 
   async function addMember(e: React.FormEvent) {
@@ -186,7 +189,7 @@ export function TripSettings({
       setUserId("");
       setPersonId("");
       setNewPersonName("");
-      setMessage("Lid toegevoegd");
+      setMessage(t("adm.ts.memberAdded"));
     }
   }
 
@@ -203,7 +206,7 @@ export function TripSettings({
     if (data) {
       setTravelerName("");
       setTravelerPersonId("");
-      setMessage("Reiziger toegevoegd");
+      setMessage(t("adm.ts.travelerAdded"));
     }
   }
 
@@ -215,17 +218,13 @@ export function TripSettings({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link href="/admin/trips" className="link text-sm">
-            ← Reizen
-          </Link>
+          <Link href="/admin/trips" className="link text-sm">{t("adm.ts.backTrips")}</Link>
           <h1 className="display mt-2 text-4xl text-ink-950">{trip.title}</h1>
           <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ink-400">
-            /{trip.slug} · {trip.isArchived ? "gearchiveerd" : trip.isPublic ? "publiek" : "privé"}
+            /{trip.slug} · {trip.isArchived ? t("adm.status.archived") : trip.isPublic ? t("adm.status.public") : t("adm.status.private")}
           </p>
         </div>
-        <Link href={`/travels/${trip.slug}`} className="btn-primary">
-          Tijdlijn openen
-        </Link>
+        <Link href={`/travels/${trip.slug}`} className="btn-primary">{t("adm.ts.openTimeline")}</Link>
       </div>
 
       {message && (
@@ -241,20 +240,18 @@ export function TripSettings({
 
       {canManage && (
         <div className="mt-8 max-w-2xl">
-          <h2 className="display text-2xl text-ink-950">Omslagfoto</h2>
+          <h2 className="display text-2xl text-ink-950">{t("adm.ts.cover")}</h2>
           <div className="mt-4 overflow-hidden rounded-xl border border-ink-950/10 bg-ink-100">
             {trip.coverKey ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/api/trips/${trip.id}/cover/file`} alt={trip.title} className="aspect-[16/9] w-full object-cover" />
             ) : (
-              <div className="flex aspect-[16/9] items-center justify-center text-sm text-ink-400">
-                Nog geen omslagfoto
-              </div>
+              <div className="flex aspect-[16/9] items-center justify-center text-sm text-ink-400">{t("adm.ts.noCover")}</div>
             )}
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <label className="btn-ghost cursor-pointer text-xs">
-              {coverUploading ? "Uploaden…" : trip.coverKey ? "Vervangen" : "Uploaden"}
+              {coverUploading ? t("adm.ts.uploading") : trip.coverKey ? t("adm.ts.replace") : t("adm.ts.upload")}
               <input
                 type="file"
                 accept="image/*"
@@ -264,9 +261,7 @@ export function TripSettings({
               />
             </label>
             {trip.coverKey && (
-              <button type="button" onClick={removeCover} disabled={coverUploading} className="btn-quiet text-xs text-signal-deep">
-                Verwijderen
-              </button>
+              <button type="button" onClick={removeCover} disabled={coverUploading} className="btn-quiet text-xs text-signal-deep">{t("adm.delete")}</button>
             )}
           </div>
         </div>
@@ -274,111 +269,81 @@ export function TripSettings({
 
       {canManage && (
         <form onSubmit={saveTrip} className="mt-10 max-w-2xl space-y-5">
-          <h2 className="display text-2xl text-ink-950">Reisgegevens</h2>
+          <h2 className="display text-2xl text-ink-950">{t("adm.ts.details")}</h2>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="s-title" className="label">
-                Titel
-              </label>
+              <label htmlFor="s-title" className="label">{t("trip.title")}</label>
               <input id="s-title" value={title} onChange={(e) => setTitle(e.target.value)} className="field" />
             </div>
             <div>
-              <label htmlFor="s-slug" className="label">
-                Slug (URL)
-              </label>
+              <label htmlFor="s-slug" className="label">{t("adm.ts.slugUrl")}</label>
               <input id="s-slug" value={slug} onChange={(e) => setSlug(e.target.value)} className="field" />
               <button
                 type="button"
                 onClick={() => setSlug(slugify(title))}
                 className="mt-1 text-xs text-ink-400 underline-offset-2 hover:text-signal hover:underline"
-              >
-                Opnieuw afleiden uit titel
-              </button>
+              >{t("adm.ts.reslug")}</button>
             </div>
             <div>
-              <label htmlFor="s-tz" className="label">
-                Tijdzone
-              </label>
+              <label htmlFor="s-tz" className="label">{t("adm.ts.timezone")}</label>
               <input id="s-tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} className="field" />
             </div>
           </div>
 
           <div>
-            <label htmlFor="s-summary" className="label">
-              Samenvatting
-            </label>
+            <label htmlFor="s-summary" className="label">{t("trip.summary")}</label>
             <input id="s-summary" value={summary} onChange={(e) => setSummary(e.target.value)} className="field" />
           </div>
           <div>
-            <label htmlFor="s-description" className="label">
-              Beschrijving
-            </label>
+            <label htmlFor="s-description" className="label">{t("adm.ts.description")}</label>
             <textarea id="s-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="field" />
           </div>
           <div>
-            <label htmlFor="s-intro" className="label">
-              Inleiding
-            </label>
+            <label htmlFor="s-intro" className="label">{t("trip.introLabel")}</label>
             <textarea id="s-intro" rows={4} value={intro} onChange={(e) => setIntro(e.target.value)} className="field" />
           </div>
           <div>
-            <label htmlFor="s-info" className="label">
-              Praktische info
-            </label>
+            <label htmlFor="s-info" className="label">{t("trip.infoLabel")}</label>
             <textarea id="s-info" rows={4} value={info} onChange={(e) => setInfo(e.target.value)} className="field" />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="s-start" className="label">
-                Startdatum
-              </label>
+              <label htmlFor="s-start" className="label">{t("adm.tripCreate.start")}</label>
               <input id="s-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="field" />
             </div>
             <div>
-              <label htmlFor="s-end" className="label">
-                Einddatum
-              </label>
+              <label htmlFor="s-end" className="label">{t("adm.tripCreate.end")}</label>
               <input id="s-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="field" />
             </div>
             <div>
-              <label htmlFor="s-countries" className="label">
-                Landen (komma-gescheiden)
-              </label>
+              <label htmlFor="s-countries" className="label">{t("adm.tripCreate.countries")}</label>
               <input id="s-countries" value={countries} onChange={(e) => setCountries(e.target.value)} className="field" />
             </div>
             <div>
-              <label htmlFor="s-cities" className="label">
-                Steden (komma-gescheiden)
-              </label>
+              <label htmlFor="s-cities" className="label">{t("adm.tripCreate.cities")}</label>
               <input id="s-cities" value={cities} onChange={(e) => setCities(e.target.value)} className="field" />
             </div>
           </div>
           <div>
-            <label htmlFor="s-author" className="label">
-              Auteur van de reis
-            </label>
+            <label htmlFor="s-author" className="label">{t("adm.ts.author")}</label>
             <select id="s-author" value={authorId} onChange={(e) => setAuthorId(e.target.value)} className="field">
-              <option value="">Geen auteur</option>
+              <option value="">{t("adm.ts.noAuthor")}</option>
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name} ({u.email})
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-ink-400">Deze naam verschijnt als maker van de reis.</p>
+            <p className="mt-1 text-xs text-ink-400">{t("adm.ts.authorHint")}</p>
           </div>
           <label className="flex items-center gap-2 text-sm text-ink-700">
-            <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-            Publiek zichtbaar
-          </label>
+            <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />{t("adm.tripCreate.public")}</label>
           <label className="flex items-center gap-2 text-sm text-ink-700">
-            <input type="checkbox" checked={requireApproval} onChange={(e) => setRequireApproval(e.target.checked)} />
-            Goedkeuring vereist voor publicatie
-          </label>
+            <input type="checkbox" checked={requireApproval} onChange={(e) => setRequireApproval(e.target.checked)} />{t("adm.ts.requireApproval")}</label>
           <div className="flex gap-3">
             <button type="submit" disabled={busy} className="btn-primary">
-              {busy ? "Bezig…" : "Opslaan"}
+              {busy ? t("adm.saving") : t("adm.save")}
             </button>
             {!trip.isArchived && (
               <button
@@ -386,9 +351,7 @@ export function TripSettings({
                 disabled={busy}
                 onClick={() => call(`/api/trips/${trip.id}`, "DELETE")}
                 className="btn-ghost"
-              >
-                Archiveren
-              </button>
+              >{t("adm.ts.archive")}</button>
             )}
           </div>
         </form>
@@ -396,10 +359,8 @@ export function TripSettings({
 
       {canManage && (
         <div className="mt-12 max-w-2xl">
-          <h2 className="display text-2xl text-ink-950">Reizigers</h2>
-          <p className="mt-1 text-sm text-ink-500">
-            Wie ging mee op deze reis. Reizigers hebben geen account nodig en kunnen aan momenten gekoppeld worden.
-          </p>
+          <h2 className="display text-2xl text-ink-950">{t("travelers.title")}</h2>
+          <p className="mt-1 text-sm text-ink-500">{t("adm.ts.travelersHint")}</p>
 
           <form onSubmit={addTraveler} className="panel mt-4 space-y-3 p-4">
             <div className="flex flex-wrap gap-2">
@@ -412,9 +373,7 @@ export function TripSettings({
                     ? "border-signal bg-signal text-white"
                     : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                 }`}
-              >
-                Snel toevoegen
-              </button>
+              >{t("travelers.quickAdd")}</button>
               <button
                 type="button"
                 onClick={() => setTravelerMode("existing")}
@@ -424,29 +383,23 @@ export function TripSettings({
                     ? "border-signal bg-signal text-white"
                     : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                 }`}
-              >
-                Bestaande persoon
-              </button>
+              >{t("adm.ts.existingPerson")}</button>
             </div>
             <div className="flex flex-wrap items-end gap-3">
               {travelerMode === "new" ? (
                 <div className="min-w-[200px] flex-1">
-                  <label htmlFor="tr-name" className="label">
-                    Naam
-                  </label>
+                  <label htmlFor="tr-name" className="label">{t("adm.name")}</label>
                   <input
                     id="tr-name"
                     value={travelerName}
                     onChange={(e) => setTravelerName(e.target.value)}
-                    placeholder="bv. Marie Janssens"
+                    placeholder={t("adm.ts.exampleName")}
                     className="field"
                   />
                 </div>
               ) : (
                 <div className="min-w-[200px] flex-1">
-                  <label htmlFor="tr-person" className="label">
-                    Persoon
-                  </label>
+                  <label htmlFor="tr-person" className="label">{t("adm.person")}</label>
                   <select
                     id="tr-person"
                     value={travelerPersonId}
@@ -462,9 +415,7 @@ export function TripSettings({
                   </select>
                 </div>
               )}
-              <button type="submit" disabled={busy} className="btn-primary">
-                Toevoegen
-              </button>
+              <button type="submit" disabled={busy} className="btn-primary">{t("adm.add")}</button>
             </div>
           </form>
 
@@ -479,7 +430,7 @@ export function TripSettings({
                   type="button"
                   disabled={busy}
                   onClick={() => removeTraveler(tr.id)}
-                  aria-label={`Verwijder ${tr.person.displayName}`}
+                  aria-label={t("adm.ts.removeAria", { name: tr.person.displayName })}
                   className="text-ink-400 transition-colors hover:text-signal-deep"
                 >
                   ✕
@@ -487,7 +438,7 @@ export function TripSettings({
               </span>
             ))}
             {trip.travelers.length === 0 && (
-              <p className="py-2 text-sm text-ink-500">Nog geen reizigers.</p>
+              <p className="py-2 text-sm text-ink-500">{t("travelers.none")}</p>
             )}
           </div>
         </div>
@@ -495,19 +446,16 @@ export function TripSettings({
 
       {canManage && (
         <div className="mt-12 max-w-2xl">
-          <h2 className="display text-2xl text-ink-950">Mensen met toegang</h2>
-          <p className="mt-1 text-sm text-ink-500">
-            Publishers en beheerders kunnen de tijdlijn op de reispagina bewerken. Je kunt ook iemand toevoegen
-            zonder account.
-          </p>
+          <h2 className="display text-2xl text-ink-950">{t("adm.ts.membersTitle")}</h2>
+          <p className="mt-1 text-sm text-ink-500">{t("adm.ts.membersHint")}</p>
 
           <form onSubmit={addMember} className="panel mt-4 space-y-4 p-4">
             <div className="flex flex-wrap gap-2">
               {(
                 [
-                  ["user", "Bestaande gebruiker"],
-                  ["person", "Bestaande persoon"],
-                  ["new", "Nieuwe persoon"],
+                  ["user", t("adm.ts.existingUser")],
+                  ["person", t("adm.ts.existingPerson")],
+                  ["new", t("adm.ts.newPerson")],
                 ] as const
               ).map(([mode, label]) => (
                 <button
@@ -529,9 +477,7 @@ export function TripSettings({
             <div className="flex flex-wrap items-end gap-3">
               {memberMode === "user" && (
                 <div className="min-w-[200px] flex-1">
-                  <label htmlFor="m-user" className="label">
-                    Gebruiker
-                  </label>
+                  <label htmlFor="m-user" className="label">{t("adm.user")}</label>
                   <select id="m-user" value={userId} onChange={(e) => setUserId(e.target.value)} className="field">
                     <option value="">—</option>
                     {users.map((u) => (
@@ -544,9 +490,7 @@ export function TripSettings({
               )}
               {memberMode === "person" && (
                 <div className="min-w-[200px] flex-1">
-                  <label htmlFor="m-person" className="label">
-                    Persoon
-                  </label>
+                  <label htmlFor="m-person" className="label">{t("adm.person")}</label>
                   <select id="m-person" value={personId} onChange={(e) => setPersonId(e.target.value)} className="field">
                     <option value="">—</option>
                     {people.map((p) => (
@@ -559,32 +503,26 @@ export function TripSettings({
               )}
               {memberMode === "new" && (
                 <div className="min-w-[200px] flex-1">
-                  <label htmlFor="m-new" className="label">
-                    Naam (zonder account)
-                  </label>
+                  <label htmlFor="m-new" className="label">{t("adm.ts.nameNoAccount")}</label>
                   <input
                     id="m-new"
                     value={newPersonName}
                     onChange={(e) => setNewPersonName(e.target.value)}
-                    placeholder="bv. Marie Janssens"
+                    placeholder={t("adm.ts.exampleName")}
                     className="field"
                   />
                 </div>
               )}
               <div>
-                <label htmlFor="m-role" className="label">
-                  Rol
-                </label>
+                <label htmlFor="m-role" className="label">{t("adm.role")}</label>
                 <select id="m-role" value={role} onChange={(e) => setRole(e.target.value)} className="field">
-                  <option value="PUBLISHER">Publisher</option>
-                  <option value="TRIP_ADMIN">Reisbeheerder</option>
-                  <option value="TRIP_OWNER">Reiseigenaar</option>
-                  <option value="PARTICIPANT">Deelnemer</option>
+                  <option value="PUBLISHER">{t("adm.ts.role.publisher")}</option>
+                  <option value="TRIP_ADMIN">{t("adm.ts.role.admin")}</option>
+                  <option value="TRIP_OWNER">{t("adm.ts.role.owner")}</option>
+                  <option value="PARTICIPANT">{t("adm.ts.role.participant")}</option>
                 </select>
               </div>
-              <button type="submit" disabled={busy} className="btn-primary">
-                Toevoegen
-              </button>
+              <button type="submit" disabled={busy} className="btn-primary">{t("adm.add")}</button>
             </div>
           </form>
 
@@ -592,9 +530,9 @@ export function TripSettings({
             {trip.members.map((m) => (
               <div key={m.id} className="card flex flex-wrap items-center justify-between gap-4 p-4">
                 <div>
-                  <p className="font-medium text-ink-950">{m.user?.name ?? m.person?.displayName ?? "Onbekend"}</p>
+                  <p className="font-medium text-ink-950">{m.user?.name ?? m.person?.displayName ?? t("adm.ts.unknown")}</p>
                   <p className="font-mono text-[11px] uppercase tracking-wider text-ink-400">
-                    {m.user ? m.user.email : "geen account"}
+                    {m.user ? m.user.email : t("adm.ts.noAccount")}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -602,12 +540,12 @@ export function TripSettings({
                     value={m.role}
                     onChange={(e) => changeRole(m.id, e.target.value)}
                     disabled={busy}
-                    aria-label="Rol"
+                    aria-label={t("adm.role")}
                     className="field w-auto py-1.5 text-xs"
                   >
-                    {Object.entries(ROLE_LABELS).map(([value, label]) => (
+                    {Object.entries(ROLE_LABELS).map(([value, labelKey]) => (
                       <option key={value} value={value}>
-                        {label}
+                        {t(labelKey)}
                       </option>
                     ))}
                   </select>
@@ -616,14 +554,12 @@ export function TripSettings({
                     disabled={busy}
                     onClick={() => call(`/api/trips/${trip.id}/members?memberId=${m.id}`, "DELETE")}
                     className="btn-quiet px-2.5 py-1.5 text-xs text-signal-deep"
-                  >
-                    Verwijderen
-                  </button>
+                  >{t("adm.delete")}</button>
                 </div>
               </div>
             ))}
             {trip.members.length === 0 && (
-              <p className="py-6 text-center text-sm text-ink-500">Nog geen leden.</p>
+              <p className="py-6 text-center text-sm text-ink-500">{t("adm.ts.noMembers")}</p>
             )}
           </div>
         </div>

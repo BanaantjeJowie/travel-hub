@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "./locale-provider";
 
 type PersonOption = { id: string; displayName: string; slug: string };
 
@@ -28,6 +29,7 @@ export function UsersAdmin({
   currentUserId: string;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export function UsersAdmin({
     const data = await res.json().catch(() => ({}));
     setBusy(null);
     if (!res.ok) {
-      setError(data.error ?? "Opslaan mislukt");
+      setError(data.error ?? t("adm.saveFailed"));
       return;
     }
     setEditing(null);
@@ -87,7 +89,7 @@ export function UsersAdmin({
     const data = await res.json().catch(() => ({}));
     setBusy(null);
     if (!res.ok) {
-      setError(data.error ?? "Bijwerken mislukt");
+      setError(data.error ?? t("adm.updateFailed"));
       return;
     }
     router.refresh();
@@ -113,19 +115,19 @@ export function UsersAdmin({
                 <div>
                   <p className="font-medium text-ink-950">
                     {u.name}
-                    {isSelf && <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-ink-400">jij</span>}
+                    {isSelf && <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-ink-400">{t("adm.you")}</span>}
                   </p>
                   <p className="text-xs text-ink-500">{u.email}</p>
                   {u.person && (
                     <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-400">
-                      profiel: {u.person.displayName}
+                      {t("adm.profile")}: {u.person.displayName}
                     </p>
                   )}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-ink-400">
-                  {u._count.memberships} reizen
+                  {u._count.memberships} {t("adm.users.trips")}
                 </span>
                 {canEdit ? (
                   <>
@@ -136,7 +138,7 @@ export function UsersAdmin({
                       onClick={() => (isEditing ? setEditing(null) : startEdit(u))}
                       className="btn-ghost px-2.5 py-1.5 text-xs"
                     >
-                      {isEditing ? "Sluiten" : "Bewerken"}
+                      {isEditing ? t("adm.close") : t("adm.edit")}
                     </button>
                     <button
                       type="button"
@@ -144,7 +146,7 @@ export function UsersAdmin({
                       onClick={() => toggleActive(u)}
                       className="btn-ghost px-2.5 py-1.5 text-xs"
                     >
-                      {u.isActive ? "Actief" : "Inactief"}
+                      {u.isActive ? t("adm.users.active") : t("adm.users.inactive")}
                     </button>
                   </>
                 ) : (
@@ -163,7 +165,7 @@ export function UsersAdmin({
               >
                 <div>
                   <label htmlFor={`name-${u.id}`} className="label">
-                    Naam
+                    {t("adm.name")}
                   </label>
                   <input
                     id={`name-${u.id}`}
@@ -175,7 +177,7 @@ export function UsersAdmin({
                 </div>
                 <div>
                   <label htmlFor={`email-${u.id}`} className="label">
-                    E-mail
+                    {t("adm.emailShort")}
                   </label>
                   <input
                     id={`email-${u.id}`}
@@ -188,7 +190,7 @@ export function UsersAdmin({
                 </div>
                 <div>
                   <label htmlFor={`role-${u.id}`} className="label">
-                    Rol
+                    {t("adm.role")}
                   </label>
                   <select
                     id={`role-${u.id}`}
@@ -197,14 +199,14 @@ export function UsersAdmin({
                     onChange={(e) => setGlobalRole(e.target.value)}
                     className="field"
                   >
-                    <option value="USER">Gebruiker</option>
+                    <option value="USER">{t("adm.users.roleUser")}</option>
                     <option value="HUB_ADMIN">Hub Admin</option>
                     <option value="HUB_OWNER">Hub Owner</option>
                   </select>
                 </div>
                 <div>
                   <label htmlFor={`person-${u.id}`} className="label">
-                    Gekoppeld persoonsprofiel
+                    {t("adm.users.editProfile")}
                   </label>
                   <select
                     id={`person-${u.id}`}
@@ -212,7 +214,7 @@ export function UsersAdmin({
                     onChange={(e) => setPersonId(e.target.value)}
                     className="field"
                   >
-                    <option value="">Geen profiel</option>
+                    <option value="">{t("adm.users.noProfile")}</option>
                     {people.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.displayName} (/{p.slug})
@@ -222,7 +224,7 @@ export function UsersAdmin({
                 </div>
                 <div>
                   <label htmlFor={`password-${u.id}`} className="label">
-                    Nieuw wachtwoord (optioneel)
+                    {t("adm.users.newPassword")}
                   </label>
                   <input
                     id={`password-${u.id}`}
@@ -231,7 +233,7 @@ export function UsersAdmin({
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Laat leeg om niet te wijzigen"
+                    placeholder={t("adm.users.passwordPlaceholder")}
                     className="field"
                   />
                 </div>
@@ -244,15 +246,15 @@ export function UsersAdmin({
                       onChange={(e) => setIsActive(e.target.checked)}
                       className="h-4 w-4 accent-[rgb(var(--c-signal))]"
                     />
-                    Account actief
+                    {t("adm.users.accountActive")}
                   </label>
                 </div>
                 <div className="flex items-center gap-3 sm:col-span-2">
                   <button type="submit" disabled={busy === u.id} className="btn-primary px-4 py-2 text-xs">
-                    {busy === u.id ? "Bezig…" : "Opslaan"}
+                    {busy === u.id ? t("adm.saving") : t("adm.save")}
                   </button>
                   <button type="button" onClick={() => setEditing(null)} className="btn-quiet px-3 py-2 text-xs">
-                    Annuleren
+                    {t("adm.cancel")}
                   </button>
                 </div>
               </form>

@@ -47,7 +47,7 @@ export function SiteSettings({
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setMessage(data.error ?? "Opslaan mislukt");
+      setMessage(data.error ?? translate(nextLocale, "adm.saveFailed"));
       return;
     }
     setMessage(translate(nextLocale, "site.saved"));
@@ -136,7 +136,7 @@ export function SiteSettings({
                   {trips.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.title}
-                      {t.isPublic ? "" : " (privé)"}
+                      {t.isPublic ? "" : ` (${translate(locale, "adm.status.private")})`}
                     </option>
                   ))}
                 </select>

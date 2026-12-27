@@ -6,7 +6,11 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
 const email = (process.env.SEED_OWNER_EMAIL ?? "owner@travelhub.local").toLowerCase();
-const password = process.env.SEED_OWNER_PASSWORD ?? "ChangeMeNow!2027";
+const password = process.env.SEED_OWNER_PASSWORD;
+if (!password || password.length < 8) {
+  console.error("Set SEED_OWNER_PASSWORD (min. 8 tekens) voordat je dit script uitvoert.");
+  process.exit(1);
+}
 const name = process.env.SEED_OWNER_NAME ?? "Hub Owner";
 
 const existing = await prisma.user.findUnique({ where: { email } });

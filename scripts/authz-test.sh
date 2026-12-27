@@ -1,11 +1,14 @@
 #!/bin/bash
 set -e
-BASE=http://localhost:3100
+BASE="${BASE:-http://localhost:3100}"
+TEST_OWNER_EMAIL="${TEST_OWNER_EMAIL:-owner@travelhub.local}"
+: "${TEST_OWNER_PASSWORD:?Set TEST_OWNER_PASSWORD (wachtwoord van het testaccount)}"
+COMPOSE="${COMPOSE:-docker compose -f $HOME/travel-hub/docker-compose.yml}"
 cd /tmp
 
 # create a second user (plain USER) directly in DB
-HASH='$2b$12$lh00u69MsSkiivBtr7jbMeSp0m.DtZ8x1s9huEoaorALXBcQJQPpK'
-docker compose -f ~/travel-hub/docker-compose.yml exec -T db psql -U travelhub -d travelhub -c \
+HASH=$($COMPOSE exec -T -e TEST_OWNER_PASSWORD="$TEST_OWNER_PASSWORD" app node -e 'const b=require("bcryptjs");console.log(b.hashSync(process.env.TEST_OWNER_PASSWORD,12))')
+$COMPOSE exec -T db psql -U travelhub -d travelhub -c \
   "INSERT INTO \"User\" (id,email,name,\"passwordHash\",\"globalRole\",\"isActive\",\"createdAt\",\"updatedAt\") VALUES ('user2','user2@travelhub.local','Tweede Gebruiker','$HASH','USER',true,now(),now()) ON CONFLICT (email) DO NOTHING;" >/dev/null
 
 rm -f c2.txt
@@ -13,7 +16,7 @@ CSRF=$(curl -s -c c2.txt $BASE/api/auth/csrf | sed 's/.*"csrfToken":"\([^"]*\)".
 curl -s -b c2.txt -c c2.txt -o /dev/null -X POST $BASE/api/auth/callback/credentials \
   --data-urlencode "csrfToken=$CSRF" \
   --data-urlencode "email=user2@travelhub.local" \
-  --data-urlencode "password=ChangeMeNow!2027" \
+  --data-urlencode "password=$TEST_OWNER_PASSWORD" \
   --data-urlencode "callbackUrl=$BASE/admin"
 
 echo "user2 admin page: $(curl -s -b c2.txt -o /dev/null -w '%{http_code}' $BASE/admin)"

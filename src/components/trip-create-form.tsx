@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "./locale-provider";
 
 export function TripCreateForm() {
   const router = useRouter();
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -53,7 +55,7 @@ export function TripCreateForm() {
     const data = await res.json().catch(() => ({}));
     setLoading(false);
     if (!res.ok) {
-      setError(data.error ?? "Aanmaken mislukt.");
+      setError(data.error ?? t("adm.tripCreate.failed"));
       return;
     }
     setOpen(false);
@@ -64,7 +66,7 @@ export function TripCreateForm() {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn-primary">
-        Nieuwe reis
+        {t("adm.tripCreate.new")}
       </button>
     );
   }
@@ -72,52 +74,52 @@ export function TripCreateForm() {
   return (
     <form onSubmit={onSubmit} className="panel max-w-2xl space-y-5 p-6">
       <div className="flex items-center justify-between">
-        <h2 className="display text-xl text-ink-950">Nieuwe reis</h2>
+        <h2 className="display text-xl text-ink-950">{t("adm.tripCreate.new")}</h2>
         <button type="button" onClick={() => setOpen(false)} className="link text-sm">
-          Annuleren
+          {t("adm.cancel")}
         </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
           <label htmlFor="trip-title" className="label">
-            Titel
+            {t("trip.title")}
           </label>
           <input id="trip-title" required value={title} onChange={(e) => autoSlug(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="trip-slug" className="label">
-            Slug
+            {t("adm.slug")}
           </label>
           <input id="trip-slug" required value={slug} onChange={(e) => setSlug(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="trip-summary" className="label">
-            Samenvatting
+            {t("trip.summary")}
           </label>
           <input id="trip-summary" value={summary} onChange={(e) => setSummary(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="trip-start" className="label">
-            Startdatum
+            {t("adm.tripCreate.start")}
           </label>
           <input id="trip-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="trip-end" className="label">
-            Einddatum
+            {t("adm.tripCreate.end")}
           </label>
           <input id="trip-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="trip-countries" className="label">
-            Landen (komma-gescheiden)
+            {t("adm.tripCreate.countries")}
           </label>
           <input id="trip-countries" value={countries} onChange={(e) => setCountries(e.target.value)} className="field" />
         </div>
         <div>
           <label htmlFor="trip-cities" className="label">
-            Steden (komma-gescheiden)
+            {t("adm.tripCreate.cities")}
           </label>
           <input id="trip-cities" value={cities} onChange={(e) => setCities(e.target.value)} className="field" />
         </div>
@@ -125,7 +127,7 @@ export function TripCreateForm() {
 
       <label className="flex items-center gap-2 text-sm text-ink-700">
         <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} />
-        Publiek zichtbaar
+        {t("adm.tripCreate.public")}
       </label>
 
       {error && (
@@ -135,7 +137,7 @@ export function TripCreateForm() {
       )}
 
       <button type="submit" disabled={loading} className="btn-primary">
-        {loading ? "Bezig…" : "Reis aanmaken"}
+        {loading ? t("adm.saving") : t("adm.tripCreate.submit")}
       </button>
     </form>
   );

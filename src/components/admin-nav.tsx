@@ -41,7 +41,7 @@ export function AdminNav({ isHubAdmin }: { isHubAdmin: boolean }) {
     });
 
   return (
-    <nav className="flex flex-row flex-wrap gap-1 lg:flex-col" aria-label="Beheer">
+    <nav className="flex flex-row flex-wrap gap-1 lg:flex-col" aria-label={t("adm.navLabel")}>
       {render(items)}
       {isHubAdmin && (
         <>

@@ -20,19 +20,24 @@ def api(method, url, body=None):
         raise RuntimeError(f"{method} {url} -> {e.code} {e.read().decode()[:200]}")
 
 chapters = [
-    ("Ontwerp", "00-ontwerp.md"),
-    ("Projectoverzicht", "01-overzicht.md"),
-    ("Architectuur", "02-architectuur.md"),
-    ("Installatie", "03-installatie.md"),
-    ("Netwerk en Cloudflare", "04-netwerk-cloudflare.md"),
-    ("Beheerhandleiding", "05-beheer.md"),
-    ("Gebruikershandleiding", "06-gebruikers.md"),
-    ("Back-up en herstel", "07-backup-herstel.md"),
-    ("Beveiliging", "08-beveiliging.md"),
-    ("Troubleshooting", "09-troubleshooting.md"),
-    ("Ontwikkeling", "10-ontwikkeling.md"),
-    ("Beslissingen en changelog", "11-beslissingen.md"),
-    ("Styling en thema", "12-styling-thema.md"),
+    ("Ontwerp", "docs/00-ontwerp.md"),
+    ("Projectoverzicht", "docs/01-overzicht.md"),
+    ("Architectuur", "docs/02-architectuur.md"),
+    ("Installatie", "docs/03-installatie.md"),
+    ("Netwerk en Cloudflare", "docs/04-netwerk-cloudflare.md"),
+    ("Beheerhandleiding", "docs/05-beheer.md"),
+    ("Gebruikershandleiding", "docs/06-gebruikers.md"),
+    ("Back-up en herstel", "docs/07-backup-herstel.md"),
+    ("Beveiliging", "docs/08-beveiliging.md"),
+    ("Troubleshooting", "docs/09-troubleshooting.md"),
+    ("Ontwikkeling", "docs/10-ontwikkeling.md"),
+    ("Beslissingen en changelog", "docs/11-beslissingen.md"),
+    ("Styling en thema", "docs/12-styling-thema.md"),
+    ("Architecture (EN)", "docs/ARCHITECTURE.md"),
+    ("Decisions (EN)", "docs/DECISIONS.md"),
+    ("TODO (EN)", "docs/TODO.md"),
+    ("Development handoff (EN)", "HANDOFF.md"),
+    ("Agent instructions (EN)", "AGENTS.md"),
 ]
 
 existing = api("GET", "/api/books?count=100")
@@ -68,7 +73,7 @@ for name, fname in chapters:
         chapter = api("POST", "/api/chapters", {"book_id": book["id"], "name": name})
         print("Hoofdstuk:", name)
 
-    md = open(os.path.join("docs", fname), encoding="utf-8").read()
+    md = open(fname, encoding="utf-8").read()
     pages = api("GET", f"/api/pages?count=100&filter[chapter_id]={chapter['id']}")
     existing_page = next((p for p in pages.get("data", []) if p["name"] == name), None)
     if existing_page:

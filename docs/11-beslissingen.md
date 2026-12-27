@@ -50,3 +50,18 @@
 ### 2026-12-23 — Nieuw kleurenpalet
 - Licht: koel slate-papier, wit oppervlak, teal signaal, amber accent.
 - Donker: diep navy, donkerblauw oppervlak, helder teal signaal, amber accent.
+
+### 2026-12-27 — Onderhoudsronde (secrets, dode code, migraties, tests, docs)
+- Standaardwachtwoorden verwijderd uit `.env.example`, `prisma/seed.ts` en alle scripts; scripts lezen nu `SEED_OWNER_PASSWORD`, `TEST_OWNER_PASSWORD` of `OWNER_PASSWORD` uit de omgeving. `seed-owner.sql` gebruikt `pgcrypto` met een psql-variabele in plaats van een vaste hash.
+- Ongebruikte code verwijderd: `media-grid.tsx`, `resumable-uploader.tsx`, `rate-limit.ts`, `/api/upload/chunk`, `/api/upload/complete`.
+- Prisma-migratiebaseline toegevoegd (`prisma/migrations/00000000000000_init`) en migratiewerkwijze gedocumenteerd.
+- Eerste unittests toegevoegd in `tests/` met `npm test`; CI draait ze mee.
+- CI en Docker-build proberen de build één keer opnieuw bij de bekende Google Fonts-flake.
+- Documentatie geactualiseerd (o.a. Cloudflare-tunnel en `NEXTAUTH_URL`) en opnieuw naar BookStack gesynchroniseerd, inclusief de Engelse handoff-documenten.
+- Admin-UI vertaald naar Nederlands/Engels (pagina's, dashboard, beoordelingswachtrij, reisinstellingen, gebruikers, personen, uitnodigingen, locaties en formulieren) met `useLocale()` en nieuwe `adm.*`-sleutels in `src/lib/i18n.ts`.
+
+### 2026-12-27 — Deployment en ontwikkelomgeving
+- Onderhoudsronde gedeployed naar `~/travel-hub` op de Docker host; containers herbouwd en healthy, `/api/health` geeft 200 op LAN en publieke hostname.
+- `NEXTAUTH_URL` op productie gezet naar `https://travelhub.banaantjejowie.com`; Prisma-migratiebaseline geregistreerd (`prisma migrate resolve --applied 00000000000000_init`, status: schema up to date).
+- Ontwikkelomgeving toegevoegd: `docker-compose.dev.yml` (project `travelhub-dev`, poort 3200, eigen volumes) in `~/travel-hub-dev`, gevuld als kopie van productie met `scripts/dev-copy-prod.sh` (database + media). Enkel LAN, niet via Cloudflare.
+- Smoke-tests draaien tegen dev via `BASE`, `TEST_OWNER_PASSWORD` en `COMPOSE`; dev daarna opnieuw gereset naar de productiekopie.

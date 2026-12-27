@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isHubAdmin, isHubOwner } from "@/lib/rbac";
 import { UsersAdmin } from "@/components/users-admin";
+import { AdminPageHeader } from "@/components/admin-page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -31,11 +32,7 @@ export default async function AdminUsersPage() {
 
   return (
     <div>
-      <span className="chip">Hubbeheer</span>
-      <h1 className="display mt-4 text-4xl text-ink-950">Gebruikers</h1>
-      <p className="mt-3 max-w-xl text-sm text-ink-500">
-        Globale accounts. Alleen de Hub Owner kan gegevens, rollen en wachtwoorden wijzigen.
-      </p>
+      <AdminPageHeader chip="admin.hub" title="admin.users" description="adm.users.subtitle" />
       <UsersAdmin
         users={JSON.parse(JSON.stringify(users))}
         people={JSON.parse(JSON.stringify(people))}

@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LogoMark } from "@/components/logo-mark";
+import { useLocale } from "@/components/locale-provider";
 
 export function InviteForm() {
   const router = useRouter();
+  const { t } = useLocale();
   const params = useSearchParams();
   const token = params.get("token") ?? "";
   const [name, setName] = useState("");
@@ -26,7 +28,7 @@ export function InviteForm() {
     const data = await res.json().catch(() => ({}));
     setLoading(false);
     if (!res.ok) {
-      setError(data.error ?? "Registratie mislukt.");
+      setError(data.error ?? t("adm.invite.failed"));
       return;
     }
     router.push("/login");
@@ -41,24 +43,24 @@ export function InviteForm() {
           <LogoMark size={32} />
           <span className="display text-2xl text-ink-950">Travel Hub</span>
         </Link>
-        <h1 className="display mt-8 text-3xl text-ink-950">Account aanmaken</h1>
-        <p className="mt-2 text-sm text-ink-500">Je bent uitgenodigd voor Travel Hub.</p>
+        <h1 className="display mt-8 text-3xl text-ink-950">{t("adm.invite.title")}</h1>
+        <p className="mt-2 text-sm text-ink-500">{t("adm.invite.subtitle")}</p>
 
         {!token ? (
           <p className="mt-8 rounded-lg border border-signal/30 bg-signal/5 px-3 py-2 text-sm text-signal-deep">
-            Deze uitnodigingslink is ongeldig.
+            {t("adm.invite.invalid")}
           </p>
         ) : (
           <form onSubmit={onSubmit} className="mt-8 space-y-5">
             <div>
               <label htmlFor="name" className="label">
-                Naam
+                {t("adm.name")}
               </label>
               <input id="name" required value={name} onChange={(e) => setName(e.target.value)} className="field" />
             </div>
             <div>
               <label htmlFor="password" className="label">
-                Wachtwoord (min. 10 tekens)
+                {t("adm.invite.password")}
               </label>
               <input
                 id="password"
@@ -76,7 +78,7 @@ export function InviteForm() {
               </p>
             )}
             <button type="submit" disabled={loading} className="btn-primary w-full">
-              {loading ? "Bezig…" : "Account aanmaken"}
+              {loading ? t("adm.saving") : t("adm.invite.submit")}
             </button>
           </form>
         )}

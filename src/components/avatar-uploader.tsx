@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Avatar } from "./avatar";
+import { useLocale } from "./locale-provider";
 
 export function AvatarUploader({
   userId,
@@ -16,6 +17,7 @@ export function AvatarUploader({
   size?: number;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function AvatarUploader({
       const res = await fetch("/api/me/avatar", { method: "POST", body: form });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error ?? "Uploaden mislukt");
+        setError(data.error ?? t("avatar.uploadFailed"));
         return;
       }
       router.refresh();
@@ -59,11 +61,11 @@ export function AvatarUploader({
             onClick={() => inputRef.current?.click()}
             className="btn-ghost px-3 py-1.5 text-xs"
           >
-            {busy ? "Bezig…" : hasAvatar ? "Profielfoto vervangen" : "Profielfoto toevoegen"}
+            {busy ? t("adm.saving") : hasAvatar ? t("avatar.replace") : t("avatar.add")}
           </button>
           {hasAvatar && (
             <button type="button" disabled={busy} onClick={remove} className="btn-quiet px-2.5 py-1.5 text-xs text-signal-deep">
-              Verwijderen
+              {t("adm.delete")}
             </button>
           )}
         </div>

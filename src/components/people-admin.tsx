@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "./locale-provider";
 
 type Person = {
   id: string;
@@ -14,6 +15,7 @@ type Person = {
 
 export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage: boolean }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [displayName, setDisplayName] = useState("");
   const [slug, setSlug] = useState("");
   const [bio, setBio] = useState("");
@@ -38,7 +40,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setError(data.error ?? "Aanmaken mislukt");
+      setError(data.error ?? t("adm.createFailed"));
       return;
     }
     setDisplayName("");
@@ -67,7 +69,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setError(data.error ?? "Opslaan mislukt");
+      setError(data.error ?? t("adm.saveFailed"));
       return;
     }
     setEditing(null);
@@ -90,12 +92,10 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
       )}
       {canManage && (
         <form onSubmit={create} className="panel max-w-2xl space-y-4 p-6">
-          <h2 className="display text-xl text-ink-950">Nieuwe persoon</h2>
+          <h2 className="display text-xl text-ink-950">{t("adm.people.new")}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="p-name" className="label">
-                Naam
-              </label>
+              <label htmlFor="p-name" className="label">{t("adm.name")}</label>
               <input
                 id="p-name"
                 required
@@ -117,20 +117,16 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
               />
             </div>
             <div>
-              <label htmlFor="p-slug" className="label">
-                Slug
-              </label>
+              <label htmlFor="p-slug" className="label">{t("adm.slug")}</label>
               <input id="p-slug" required value={slug} onChange={(e) => setSlug(e.target.value)} className="field" />
             </div>
           </div>
           <div>
-            <label htmlFor="p-bio" className="label">
-              Bio
-            </label>
+            <label htmlFor="p-bio" className="label">{t("adm.bio")}</label>
             <textarea id="p-bio" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className="field" />
           </div>
           <button type="submit" disabled={busy} className="btn-primary">
-            {busy ? "Bezig…" : "Persoon aanmaken"}
+            {busy ? t("adm.saving") : t("adm.people.create")}
           </button>
         </form>
       )}
@@ -148,7 +144,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
                   <div>
                     <p className="font-medium text-ink-950">{p.displayName}</p>
                     <p className="font-mono text-[11px] text-ink-400">
-                      /{p.slug} · {p._count.travelerTrips} reizen · {p.isPublic ? "publiek" : "verborgen"}
+                      /{p.slug} · {p._count.travelerTrips} {t("adm.users.trips")} · {p.isPublic ? t("adm.status.public") : t("adm.status.hidden")}
                     </p>
                   </div>
                 </div>
@@ -160,7 +156,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
                       onClick={() => (isEditing ? setEditing(null) : startEdit(p))}
                       className="btn-ghost px-2.5 py-1.5 text-xs"
                     >
-                      {isEditing ? "Sluiten" : "Bewerken"}
+                      {isEditing ? t("adm.close") : t("adm.edit")}
                     </button>
                     <button
                       type="button"
@@ -182,9 +178,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
                   className="mt-4 grid gap-4 border-t rule pt-4 sm:grid-cols-2"
                 >
                   <div>
-                    <label htmlFor={`pn-${p.id}`} className="label">
-                      Naam
-                    </label>
+                    <label htmlFor={`pn-${p.id}`} className="label">{t("adm.name")}</label>
                     <input
                       id={`pn-${p.id}`}
                       required
@@ -194,9 +188,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
                     />
                   </div>
                   <div>
-                    <label htmlFor={`ps-${p.id}`} className="label">
-                      Slug
-                    </label>
+                    <label htmlFor={`ps-${p.id}`} className="label">{t("adm.slug")}</label>
                     <input
                       id={`ps-${p.id}`}
                       required
@@ -206,9 +198,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label htmlFor={`pb-${p.id}`} className="label">
-                      Bio
-                    </label>
+                    <label htmlFor={`pb-${p.id}`} className="label">{t("adm.bio")}</label>
                     <textarea
                       id={`pb-${p.id}`}
                       rows={3}
@@ -225,13 +215,11 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
                       onChange={(e) => setEditPublic(e.target.checked)}
                       className="h-4 w-4 accent-[rgb(var(--c-signal))]"
                     />
-                    <label htmlFor={`pp-${p.id}`} className="text-sm text-ink-700">
-                      Publiek profiel
-                    </label>
+                    <label htmlFor={`pp-${p.id}`} className="text-sm text-ink-700">{t("adm.people.publicProfile")}</label>
                   </div>
                   <div className="flex items-center gap-3 sm:col-span-2">
                     <button type="submit" disabled={busy} className="btn-primary px-4 py-2 text-xs">
-                      {busy ? "Bezig…" : "Opslaan"}
+                      {busy ? t("adm.saving") : t("adm.save")}
                     </button>
                     <button type="button" onClick={() => setEditing(null)} className="btn-quiet px-3 py-2 text-xs">
                       Annuleren
@@ -243,9 +231,7 @@ export function PeopleAdmin({ people, canManage }: { people: Person[]; canManage
           );
         })}
         {people.length === 0 && (
-          <div className="rounded-2xl border border-dashed rule px-6 py-12 text-center text-sm text-ink-500">
-            Nog geen personen.
-          </div>
+          <div className="rounded-2xl border border-dashed rule px-6 py-12 text-center text-sm text-ink-500">{t("adm.people.empty")}</div>
         )}
       </div>
     </div>

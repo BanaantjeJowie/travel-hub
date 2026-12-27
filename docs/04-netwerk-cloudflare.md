@@ -8,14 +8,25 @@
 
 ## Cloudflare Tunnel
 
-Er is geen nieuwe tunnel aangemaakt en geen bestaande DNS/tunnelconfiguratie gewijzigd.
+De Cloudflare Tunnel wordt door de eigenaar zelf beheerd; wijzig hier niets aan zonder zijn
+toestemming. De publieke hostname `https://travelhub.banaantjejowie.com` is actief en geeft
+`200` op `/api/health`. De tunnel routeert naar `http://192.168.0.115:3100`.
 
-Om de app extern bereikbaar te maken, koppel je in de bestaande Cloudflare Tunnel een hostname aan:
+Om de app extern bereikbaar te maken via een andere hostname, koppel je die in de bestaande
+Cloudflare Tunnel:
 
 - **Origin**: `http://192.168.0.115:3100`
 - **Poort**: `3100`
 
-Zorg dat `NEXTAUTH_URL` in `.env` overeenkomt met de gekozen publieke hostname (bijv. `https://travelhub.example.com`) en herstart de app-container.
+## NEXTAUTH_URL
+
+`NEXTAUTH_URL` in `~/travel-hub/.env` staat nog op `http://192.168.0.115:3100`, terwijl de
+publieke hostname live is. Auth.js gebruikt deze waarde voor callback-URL's; inloggen via de
+publieke hostname kan daardoor naar het LAN-adres redirecten.
+
+Zet `NEXTAUTH_URL=https://travelhub.banaantjejowie.com` en herstart de app-container
+(`docker compose up -d app`). Dit is een productiewijziging: alleen uitvoeren na toestemming
+van de eigenaar.
 
 ## Poorten op de host
 

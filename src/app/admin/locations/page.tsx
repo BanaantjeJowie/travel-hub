@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUser, isHubAdmin } from "@/lib/rbac";
 import { LocationsAdmin } from "@/components/locations-admin";
+import { AdminPageHeader } from "@/components/admin-page-header";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,7 @@ export default async function AdminLocationsPage() {
 
   return (
     <div>
-      <span className="chip">Hubbeheer</span>
-      <h1 className="display mt-4 text-4xl text-ink-950">Locaties</h1>
-      <p className="mt-3 max-w-xl text-sm text-ink-500">
-        Herbruikbare locaties die aan meerdere reizen gekoppeld kunnen worden.
-      </p>
+      <AdminPageHeader chip="admin.hub" title="admin.locations" description="adm.locations.subtitle" />
       <LocationsAdmin locations={JSON.parse(JSON.stringify(locations))} />
     </div>
   );

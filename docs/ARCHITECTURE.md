@@ -38,13 +38,16 @@ All external services are free and keyless.
 
 ```
 .
-├── .github/workflows/ci.yml     CI: npm ci, prisma generate, typecheck, build (Node 22)
+├── .github/workflows/ci.yml     CI: npm ci, prisma generate, typecheck, test, build (Node 22)
 ├── Dockerfile                   Multi-stage build, standalone output, non-root user
-├── docker-compose.yml           db + app services, volumes, healthchecks
+├── docker-compose.yml           Production stack (db + app services, volumes, healthchecks)
+├── docker-compose.dev.yml       Development stack on port 3200 with separate volumes
 ├── prisma/
 │   ├── schema.prisma            Data model
-│   └── seed.ts                  Creates the Hub Owner and a starter trip
+│   ├── seed.ts                  Creates the Hub Owner and a starter trip
+│   └── migrations/              Prisma migration history (baseline 00000000000000_init)
 ├── scripts/                     Helper scripts (see §8)
+├── tests/                       Unit tests (node:test via tsx, run with `npm test`)
 ├── docs/                        Dutch chapters 00–12 + English handoff docs
 ├── public/                      Static assets (currently only .gitkeep)
 ├── src/
@@ -288,7 +291,6 @@ flowchart TD
 | `/api/media/[id]` | GET, PATCH, DELETE | PATCH on published media creates a revision |
 | `/api/media/[id]/file` | GET | Variants + Range support |
 | `/api/media/[id]/submit`, `/review` | POST | Legacy review flow |
-| `/api/upload/chunk`, `/api/upload/complete` | POST | Chunked upload (currently unused by UI) |
 
 ### People, admin, settings
 
@@ -359,11 +361,11 @@ The admin layout requires a session and wraps children in `LocaleProvider`.
 | `avatar.tsx`, `avatar-uploader.tsx` | Avatar display and upload |
 | `logo-mark.tsx` | SVG logo |
 | `admin-nav.tsx` | Admin navigation |
+| `admin-page-header.tsx`, `admin-dashboard.tsx`, `admin-trips-view.tsx`, `audit-log-view.tsx` | Translated admin page headers and views |
 | `site-settings.tsx` | Site settings form |
 | `review-queue.tsx` | Review queue |
 | `people-admin.tsx`, `users-admin.tsx`, `invites-admin.tsx`, `locations-admin.tsx` | Admin CRUD |
 | `invite-form.tsx` | Invite registration form |
-| `media-grid.tsx`, `resumable-uploader.tsx` | **Unused** legacy components |
 
 ---
 
@@ -384,7 +386,6 @@ The admin layout requires a session and wraps children in `LocaleProvider`.
 | `categories.ts` | 8 categories with `colorVar` and SVG icon path |
 | `audit.ts` | `audit()` writes to `AuditLog` |
 | `revisions.ts` | Create and apply revisions for media/journal |
-| `rate-limit.ts` | In-memory rate limiter — **currently unused** |
 | `types.ts` | `PersonLite` type |
 
 ---
@@ -414,6 +415,9 @@ See [`12-styling-thema.md`](12-styling-thema.md) for the palette tables.
     `TZ=Europe/Brussels`.
 - The app is deployed by copying a source tarball to `~/travel-hub` on the host and running
   `docker compose build app && docker compose up -d app`.
+- A separate development stack (`docker-compose.dev.yml`) runs from `~/travel-hub-dev` on
+  port 3200 with its own database and media volumes, copied from production with
+  `scripts/dev-copy-prod.sh`. It is LAN-only and not routed through Cloudflare.
 - `next.config.ts` sets `output: "standalone"`, `images.unoptimized`, and security headers
   (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
 
@@ -427,20 +431,21 @@ See [`12-styling-thema.md`](12-styling-thema.md) for the palette tables.
 | `scripts/demo-trip.mjs`, `demo-cover.mjs` | Older demo generators, useful as templates |
 | `scripts/make-icons.cjs` | Generates `icon.png` and `apple-icon.png` from SVG |
 | `scripts/screenshots.mjs` | Playwright screenshots in light and dark mode |
-| `scripts/bookstack.py`, `bookstack.mjs` | Sync `docs/*.md` to BookStack |
-| `scripts/seed-owner.mjs`, `seed-owner.sql` | Seed the Hub Owner |
-| `scripts/*.sh` | API smoke tests against a live instance |
+| `scripts/bookstack.py` | Sync `docs/*.md` (Dutch chapters + English handoff docs) to BookStack |
+| `scripts/seed-owner.mjs`, `seed-owner.sql` | Seed the Hub Owner (credentials from `SEED_OWNER_PASSWORD`) |
+| `scripts/dev-copy-prod.sh` | Copies the production DB and media volume into the dev stack |
+| `scripts/*.sh` | API smoke tests against a live instance (require `TEST_OWNER_PASSWORD`) |
+| `tests/*.test.ts` | Unit tests: Zod patch schemas, i18n, categories, geocoding |
 
 ---
 
 ## 13. Known architectural gaps
 
-- No Prisma migration history; schema changes are applied by hand.
-- Legacy models and APIs remain alongside the timeline model.
-- Unused components and routes (`media-grid`, `resumable-uploader`, `rate-limit`, chunked
-  upload) are still in the tree.
-- Admin UI is largely untranslated.
-- No automated test suite; only shell smoke scripts and CI typecheck/build.
-- `NEXTAUTH_URL` on the host points at the LAN IP while the public hostname is also live.
+- Legacy models and APIs remain alongside the timeline model; removing them needs an
+  explicit decision from the owner.
+- The automated suite covers pure modules only; API routes are still verified by the manual
+  shell smoke scripts.
+- API error messages are still Dutch.
+- The dev stack holds a copy of production data; keep it LAN-only.
 
 See [`TODO.md`](TODO.md) for the full list and priorities.

@@ -81,6 +81,20 @@ reachable on the internal Docker network. Media lives on the `travelhub_media` v
 
 See [`docs/`](docs/) for installation, networking, backups, security and troubleshooting.
 
+### Development environment
+
+A separate development stack runs on the same Docker host from `~/travel-hub-dev` on port
+3200 (LAN only, never exposed publicly). It has its own database and media volumes and is
+seeded as a copy of production:
+
+```bash
+cd ~/travel-hub-dev
+docker compose -f docker-compose.dev.yml up -d --build
+bash scripts/dev-copy-prod.sh   # copies the production DB and media into dev
+```
+
+See [`docs/03-installatie.md`](docs/03-installatie.md#ontwikkelomgeving-dev) for details.
+
 ## Project structure
 
 ```
@@ -91,7 +105,9 @@ src/
 prisma/
   schema.prisma   Data model
   seed.ts         Seed script
+  migrations/     Prisma migration history (baseline)
 scripts/          Helper scripts (sample trip, screenshots, docs sync, smoke tests)
+tests/            Unit tests (validation, i18n, categories, geocoding)
 docs/             Documentation (13 Dutch chapters synced to BookStack + English handoff docs)
 ```
 
@@ -102,7 +118,9 @@ docs/             Documentation (13 Dutch chapters synced to BookStack + English
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
 | `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Node test runner via tsx) |
 | `npm run db:push` | Sync the Prisma schema to the database |
+| `npm run db:migrate` | Apply Prisma migrations (`prisma migrate deploy`) |
 | `npm run db:seed` | Create the Hub Owner and a starter trip |
 
 Helper scripts in `scripts/`:
@@ -112,7 +130,10 @@ Helper scripts in `scripts/`:
 - `demo-trip.mjs`, `demo-cover.mjs` — older demo generators, useful as templates.
 - `screenshots.mjs` — Playwright screenshots in light and dark mode.
 - `bookstack.py` — syncs `docs/*.md` to a BookStack book inside the "Projecten" shelf.
-- `*.sh` — API smoke tests (authz, publishing, timeline, workflow, revisions).
+- `*.sh` — API smoke tests (authz, publishing, timeline, workflow, revisions). They read
+  `TEST_OWNER_EMAIL` and require `TEST_OWNER_PASSWORD` from the environment.
+- `sample-china-trip.mjs`, `demo-trip.mjs`, `demo-cover.mjs`, `screenshots.mjs` require
+  `OWNER_PASSWORD` from the environment; no credentials are stored in the repository.
 
 ## Documentation
 

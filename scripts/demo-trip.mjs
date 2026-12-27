@@ -4,7 +4,11 @@ import path from "node:path";
 
 const BASE = process.env.BASE_URL ?? "http://192.168.0.115:3100";
 const EMAIL = process.env.OWNER_EMAIL ?? "owner@travelhub.local";
-const PASSWORD = process.env.OWNER_PASSWORD ?? "ChangeMeNow!2027";
+const PASSWORD = process.env.OWNER_PASSWORD;
+if (!PASSWORD) {
+  console.error("Set OWNER_PASSWORD voordat je dit script uitvoert.");
+  process.exit(1);
+}
 
 let cookies = {};
 

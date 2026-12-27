@@ -30,8 +30,15 @@ npm run dev
 
 ```bash
 npm run typecheck
+npm test
 npm run build
 ```
+
+## Ontwikkelomgeving
+
+De dev-stack staat op de Docker host in `~/travel-hub-dev` (poort 3200, eigen volumes,
+`docker-compose.dev.yml`). Zie `docs/03-installatie.md` voor opzetten, bijwerken en het
+kopiëren van productiedata met `scripts/dev-copy-prod.sh`.
 
 ## Deployment naar de docker host
 
@@ -44,7 +51,17 @@ De app draait op `bananafin@192.168.0.115` in `~/travel-hub`. Werkwijze:
 
 ## Migraties
 
-Het schema staat in `prisma/schema.prisma`. Gebruik `npx prisma migrate dev` lokaal of `npx prisma db push` voor een snelle sync. Op de host worden SQL-migraties toegepast via `docker compose exec -T db psql -U travelhub -d travelhub < migratie.sql`.
+Het schema staat in `prisma/schema.prisma`. Sinds de migratiebaseline staat de volledige
+beginschema-DDL in `prisma/migrations/00000000000000_init/migration.sql`.
+
+- Nieuwe wijziging lokaal: pas `prisma/schema.prisma` aan en maak een migratie met
+  `npx prisma migrate dev --name <naam>` (of `npx prisma migrate diff`).
+- Op de bestaande host-database is de baseline al aanwezig; registreer ze eenmalig met
+  `npx prisma migrate resolve --applied 00000000000000_init` (of in de container) voordat
+  je `prisma migrate deploy` gebruikt.
+- Blijf voorlopig het SQL-bestand via `docker compose exec -T db psql -U travelhub -d travelhub < migratie.sql`
+  kunnen toepassen als fallback. Gebruik nooit dubbele quotes in inline SQL over SSH; werk
+  met een bestand.
 
 ## Scripts
 
@@ -52,5 +69,16 @@ Het schema staat in `prisma/schema.prisma`. Gebruik `npx prisma migrate dev` lok
 - `scripts/demo-trip.mjs` — oudere demo-generator, bruikbaar als template.
 - `scripts/demo-cover.mjs` — genereert de demo-cover.
 - `scripts/screenshots.mjs` — Playwright-screenshots van licht/donker (home, reis, reizen, admin).
-- `scripts/bookstack.py` — synchroniseert `docs/*.md` naar het BookStack-boek "Travel Hub".
-- `scripts/*.sh` — API-rooktests (authz, publicatie, tijdlijn, workflow, revisies).
+- `scripts/bookstack.py` — synchroniseert de 13 Nederlandse hoofdstukken én de Engelse handoff-documenten (ARCHITECTURE, DECISIONS, TODO, HANDOFF, AGENTS) naar het BookStack-boek "Travel Hub".
+- `scripts/dev-copy-prod.sh` — kopieert de productiedatabase en media-volume naar de dev-stack.
+- `scripts/*.sh` — API-rooktests (authz, publicatie, tijdlijn, workflow, revisies). Ze lezen
+  `TEST_OWNER_EMAIL` (standaard `owner@travelhub.local`) en vereisen `TEST_OWNER_PASSWORD` in
+  de shell; er staan geen wachtwoorden in de repo.
+- `scripts/sample-china-trip.mjs`, `demo-trip.mjs`, `demo-cover.mjs`,
+  `screenshots.mjs` vereisen `OWNER_PASSWORD` (en optioneel `OWNER_EMAIL`) in de omgeving.
+
+## Tests
+
+`npm test` draait de unittests in `tests/` met de ingebouwde Node-testrunner via `tsx`
+(validatie/PATCH-schema's, i18n, categorieën, geocaching). CI draait naast typecheck en
+build ook `npm test`.

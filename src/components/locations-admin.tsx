@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "./locale-provider";
 
 type Location = {
   id: string;
@@ -15,6 +16,7 @@ type Location = {
 
 export function LocationsAdmin({ locations }: { locations: Location[] }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [country, setCountry] = useState("");
@@ -43,7 +45,7 @@ export function LocationsAdmin({ locations }: { locations: Location[] }) {
     const data = await res.json().catch(() => ({}));
     setBusy(false);
     if (!res.ok) {
-      setError(data.error ?? "Aanmaken mislukt");
+      setError(data.error ?? t("adm.createFailed"));
       return;
     }
     setName("");
@@ -65,11 +67,11 @@ export function LocationsAdmin({ locations }: { locations: Location[] }) {
   return (
     <div className="mt-8 space-y-8">
       <form onSubmit={create} className="panel max-w-3xl space-y-4 p-6">
-        <h2 className="display text-xl text-ink-950">Nieuwe locatie</h2>
+        <h2 className="display text-xl text-ink-950">{t("adm.locations.new")}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="loc-name" className="label">
-              Naam
+              {t("adm.name")}
             </label>
             <input
               id="loc-name"
@@ -93,31 +95,31 @@ export function LocationsAdmin({ locations }: { locations: Location[] }) {
           </div>
           <div>
             <label htmlFor="loc-slug" className="label">
-              Slug
+              {t("adm.slug")}
             </label>
             <input id="loc-slug" required value={slug} onChange={(e) => setSlug(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="loc-city" className="label">
-              Stad
+              {t("adm.city")}
             </label>
             <input id="loc-city" value={city} onChange={(e) => setCity(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="loc-country" className="label">
-              Land
+              {t("adm.country")}
             </label>
             <input id="loc-country" value={country} onChange={(e) => setCountry(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="loc-lat" className="label">
-              Breedtegraad
+              {t("adm.locations.lat")}
             </label>
             <input id="loc-lat" type="number" step="any" value={latitude} onChange={(e) => setLatitude(e.target.value)} className="field" />
           </div>
           <div>
             <label htmlFor="loc-lng" className="label">
-              Lengtegraad
+              {t("adm.locations.lng")}
             </label>
             <input id="loc-lng" type="number" step="any" value={longitude} onChange={(e) => setLongitude(e.target.value)} className="field" />
           </div>
@@ -128,7 +130,7 @@ export function LocationsAdmin({ locations }: { locations: Location[] }) {
           </p>
         )}
         <button type="submit" disabled={busy} className="btn-primary">
-          {busy ? "Bezig…" : "Locatie aanmaken"}
+          {busy ? t("adm.saving") : t("adm.locations.create")}
         </button>
       </form>
 
@@ -148,13 +150,13 @@ export function LocationsAdmin({ locations }: { locations: Location[] }) {
               onClick={() => remove(l.id)}
               className="btn-quiet px-2.5 py-1.5 text-xs text-signal-deep"
             >
-              Verwijderen
+              {t("adm.delete")}
             </button>
           </div>
         ))}
         {locations.length === 0 && (
           <div className="rounded-2xl border border-dashed rule px-6 py-12 text-center text-sm text-ink-500">
-            Nog geen locaties.
+            {t("adm.locations.empty")}
           </div>
         )}
       </div>

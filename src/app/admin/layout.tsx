@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin" className="flex shrink-0 items-center gap-2.5">
               <LogoMark size={32} />
               <span className="display text-lg text-ink-950 sm:text-xl">
-                Travel Hub <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">beheer</span>
+                Travel Hub <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">{translate(locale, "adm.badge")}</span>
               </span>
             </Link>
             <div className="flex items-center gap-2 text-sm sm:gap-3">
