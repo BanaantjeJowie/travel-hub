@@ -7,7 +7,7 @@
 - **Media-opslag**: persistent Docker-volume (`travelhub_media`), gemount op `/app/storage`.
 - **Beeldverwerking**: Sharp genereert `thumbs/` (480px) en `web/` (1920px) WebP-varianten; originelen blijven bewaard. Covers worden naar 2400×1350 WebP geschaald.
 - **EXIF**: `exifr` leest opnamedatum en GPS uit JPEG/HEIC.
-- **Kaart**: Leaflet + OpenStreetMap tiles, client-side gerenderd.
+- **Kaart**: Leaflet + Esri World Street Map tiles (keyless), client-side gerenderd. Geocoding via OpenStreetMap Nominatim.
 - **Thema**: licht/donker via `.dark`-class op `<html>`, kleuren als CSS-variabelen in `globals.css`.
 
 ## Datamodel (Prisma)

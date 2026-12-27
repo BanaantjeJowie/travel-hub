@@ -92,7 +92,7 @@ prisma/
   schema.prisma   Data model
   seed.ts         Seed script
 scripts/          Helper scripts (sample trip, screenshots, docs sync, smoke tests)
-docs/             Documentation (12 chapters, synced to BookStack)
+docs/             Documentation (13 Dutch chapters synced to BookStack + English handoff docs)
 ```
 
 ## Scripts
@@ -116,9 +116,13 @@ Helper scripts in `scripts/`:
 
 ## Documentation
 
-The `docs/` folder holds twelve chapters covering the overview, architecture, installation,
-networking, administration, user guide, backup and restore, security, troubleshooting,
-development, decisions and styling. They are also published to BookStack.
+The `docs/` folder holds thirteen Dutch chapters covering the overview, architecture,
+installation, networking, administration, user guide, backup and restore, security,
+troubleshooting, development, decisions and styling. They are also published to BookStack.
+
+For development handoff and agent instructions, see [`HANDOFF.md`](HANDOFF.md),
+[`AGENTS.md`](AGENTS.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
+[`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/TODO.md`](docs/TODO.md).
 
 ## License
 

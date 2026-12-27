@@ -29,7 +29,7 @@ Alle kleuren staan als CSS-variabelen in `src/app/globals.css` en worden in `tai
 ## Thema wisselen
 
 - `ThemeToggle` in de header wisselt tussen licht en donker.
-- De keuze wordt opgeslagen in `localStorage` (`theme`).
+- De keuze wordt opgeslagen in `localStorage` (`th-theme`).
 - Zonder opgeslagen keuze volgt de site `prefers-color-scheme`.
 - Een inline script in `src/app/layout.tsx` zet de `.dark`-class op `<html>` vóór de eerste paint (geen flits).
 

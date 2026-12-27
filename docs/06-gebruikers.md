@@ -48,4 +48,4 @@ Wijzigingen aan reeds gepubliceerde inhoud worden als revisie voorgesteld. De hu
 
 ## Voorbeeldreis
 
-De reis `demo-alpen` ("Demo: Roadtrip door de Alpen") is een publieke voorbeeldreis met cover, zes momenten en veertien voorbeeldafbeeldingen.
+De reis `vives-china-2027-itinerary` ("VIVES China Tech Trip 2027") is de publieke voorbeeldreis met cover, 23 momenten, 47 gegenereerde illustraties, inleiding, praktische info en coördinaten. De oudere reis `demo-alpen` is privé en gearchiveerd.
