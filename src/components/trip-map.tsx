@@ -168,7 +168,7 @@ export function TripMap({
 
   return (
     <div>
-      <div className="h-[320px] w-full overflow-hidden rounded-xl border border-ink-950/10 sm:h-[420px]">
+      <div className="h-[320px] w-full overflow-hidden rounded-xl border border-ink-950/15 sm:h-[420px]">
         <MapContainer center={center} zoom={points.length > 1 ? 4 : 8} scrollWheelZoom={false} className="h-full w-full">
           <TileLayer
             attribution='Tiles &copy; <a href="https://www.esri.com/">Esri</a>'

@@ -61,7 +61,7 @@ export function HelpButton({ className = "", isLoggedIn = false }: { className?:
           onClick={() => setOpen(false)}
         >
           <div
-            className="my-8 w-full max-w-2xl rounded-2xl border border-ink-950/10 bg-surface p-6 shadow-lift sm:p-8"
+            className="my-8 w-full max-w-2xl rounded-2xl border border-ink-950/15 bg-surface p-6 shadow-lift sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
@@ -100,7 +100,7 @@ export function HelpButton({ className = "", isLoggedIn = false }: { className?:
         onClick={() => setOpen(true)}
         aria-label={t("help.button")}
         title={t("help.button")}
-        className={`inline-flex h-11 w-11 items-center justify-center rounded-sm border border-ink-950/15 text-ink-700 transition-colors hover:border-ink-950/40 hover:text-ink-950 ${className}`}
+        className={`inline-flex h-11 w-11 items-center justify-center rounded-sm border border-ink-950/25 text-ink-700 transition-colors hover:border-ink-950/40 hover:text-ink-950 ${className}`}
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="12" cy="12" r="9" />

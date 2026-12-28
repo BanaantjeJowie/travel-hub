@@ -88,7 +88,7 @@ export function SiteHeader({ user }: { user: { id: string; name: string; avatarK
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? t("nav.menuClose") : t("nav.menuOpen")}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-ink-950/15 text-ink-700 transition-colors hover:border-ink-950/40 hover:text-ink-950"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-sm border border-ink-950/25 text-ink-700 transition-colors hover:border-ink-950/40 hover:text-ink-950"
           >
             {menuOpen ? (
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>

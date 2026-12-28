@@ -8,7 +8,7 @@ export function LocaleToggle({ className = "" }: { className?: string }) {
 
   return (
     <div
-      className={`inline-flex items-center rounded-sm border border-ink-950/15 p-0.5 ${className}`}
+      className={`inline-flex items-center rounded-sm border border-ink-950/25 p-0.5 ${className}`}
       role="group"
       aria-label="Taal / Language"
     >

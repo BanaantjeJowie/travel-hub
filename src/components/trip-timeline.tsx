@@ -700,7 +700,7 @@ export function TripTimeline({
                 </button>
               </div>
             ) : (
-          <ol className="relative mt-8 space-y-8 before:absolute before:left-[7px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-ink-200 sm:before:left-[167px]">
+          <ol className="relative mt-8 space-y-8 before:absolute before:left-[7px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-ink-300 sm:before:left-[167px]">
             {filteredEvents.map((ev) => (
               <EventCard
                 key={ev.id}
@@ -746,7 +746,7 @@ export function TripTimeline({
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         aria-label={t("trip.backToTop")}
         title={t("trip.backToTop")}
-        className={`fixed bottom-5 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-ink-950/15 bg-surface text-ink-700 shadow-lift transition-all duration-200 hover:border-ink-950/40 hover:text-ink-950 sm:bottom-6 sm:right-6 ${
+        className={`fixed bottom-5 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-ink-950/25 bg-surface text-ink-700 shadow-lift transition-all duration-200 hover:border-ink-950/40 hover:text-ink-950 sm:bottom-6 sm:right-6 ${
           showTop ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
         }`}
       >
@@ -1001,7 +1001,7 @@ function EventCard({
             {event.travelers.map((tr) => (
               <span
                 key={tr.id}
-                className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-ink-950/15 bg-paper px-2 py-1.5 text-xs text-ink-700"
+                className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-ink-950/25 bg-paper px-2 py-1.5 text-xs text-ink-700"
               >
                 <PersonAvatar person={tr.person} className="h-4 w-4" />
                 <Link href={`/people/${tr.person.slug}`} className="inline-flex min-h-[24px] items-center py-1 hover:text-signal">{tr.person.displayName}</Link>

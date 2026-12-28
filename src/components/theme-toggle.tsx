@@ -38,7 +38,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       aria-label={theme === "dark" ? "Schakel naar lichte modus" : "Schakel naar donkere modus"}
       title={theme === "dark" ? "Lichte modus" : "Donkere modus"}
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-sm border border-ink-950/15 text-ink-700 transition-colors hover:border-ink-950/40 hover:text-ink-950 ${className}`}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-sm border border-ink-950/25 text-ink-700 transition-colors hover:border-ink-950/40 hover:text-ink-950 ${className}`}
     >
       {mounted && theme === "dark" ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">

@@ -81,7 +81,7 @@ export function TravelersPanel({
             {travelers.map((tr) => (
               <li
                 key={tr.id}
-                className="inline-flex items-center gap-2 rounded-full border border-ink-950/15 bg-surface py-1 pl-1 pr-3"
+                className="inline-flex items-center gap-2 rounded-full border border-ink-950/25 bg-surface py-1 pl-1 pr-3"
               >
                 <PersonAvatar person={tr.person} className="h-7 w-7" />
                 <Link href={`/people/${tr.person.slug}`} className="inline-flex min-h-[28px] items-center text-sm text-ink-800 hover:text-signal">{tr.person.displayName}</Link>
