@@ -141,13 +141,13 @@ export function AccountView({ user }: { user: AccountUser }) {
             />
           </div>
           {profileMessage && <p role="status" className="text-sm text-signal-deep">{profileMessage}</p>}
-          {profileError && <p role="alert" className="text-sm text-signal-deep">{profileError}</p>}
+          {profileError && <p role="alert" className="text-sm text-danger">{profileError}</p>}
           <button type="submit" disabled={profileBusy} className="btn-primary">
             {profileBusy ? t("adm.saving") : t("account.save")}
           </button>
         </form>
 
-        <dl className="mt-6 divide-y rule text-sm">
+        <dl className="mt-6 divide-y divide-ink-950/10 text-sm">
           <div className="flex justify-between gap-4 py-3">
             <dt className="text-ink-500">{t("account.role")}</dt>
             <dd className="text-ink-950">{t(ROLE_KEYS[user.globalRole] ?? "account.role.USER")}</dd>
@@ -208,7 +208,7 @@ export function AccountView({ user }: { user: AccountUser }) {
             />
           </div>
           {passwordMessage && <p role="status" className="text-sm text-signal-deep">{passwordMessage}</p>}
-          {passwordError && <p role="alert" className="text-sm text-signal-deep">{passwordError}</p>}
+          {passwordError && <p role="alert" className="text-sm text-danger">{passwordError}</p>}
           <button type="submit" disabled={passwordBusy} className="btn-primary">
             {passwordBusy ? t("adm.saving") : t("account.changePassword")}
           </button>

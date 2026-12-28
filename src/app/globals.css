@@ -11,18 +11,21 @@
   --c-ink-950: 15 23 42;
   --c-ink-900: 30 41 59;
   --c-ink-800: 51 65 85;
-  --c-ink-700: 71 85 105;
-  --c-ink-600: 100 116 139;
-  --c-ink-500: 130 146 168;
-  --c-ink-400: 160 174 192;
+  --c-ink-700: 51 65 85;
+  --c-ink-600: 64 78 98;
+  --c-ink-500: 76 91 111;
+  --c-ink-400: 92 107 127;
   --c-ink-300: 190 202 216;
   --c-ink-200: 218 226 236;
   --c-ink-100: 234 240 246;
   --c-ink-50: 245 248 251;
 
-  --c-signal: 13 148 136;
+  --c-signal: 15 118 110;
   --c-signal-soft: 45 212 191;
-  --c-signal-deep: 15 118 110;
+  --c-signal-deep: 17 94 89;
+  --c-on-signal: 255 255 255;
+  --c-danger: 185 28 28;
+  --c-danger-soft: 254 226 226;
   --c-moss: 217 119 6;
   --c-moss-soft: 245 158 11;
 
@@ -31,12 +34,12 @@
   --wash: rgba(15, 23, 42, 0.04);
   --wash-strong: rgba(15, 23, 42, 0.08);
 
-  --cat-start: 13 148 136;
-  --cat-transport: 37 99 235;
-  --cat-hotel: 124 58 237;
-  --cat-food: 217 119 6;
+  --cat-start: 15 118 110;
+  --cat-transport: 29 78 216;
+  --cat-hotel: 109 40 217;
+  --cat-food: 161 98 7;
   --cat-sightseeing: 190 24 93;
-  --cat-activity: 22 163 74;
+  --cat-activity: 21 128 61;
   --cat-business: 71 85 105;
   --cat-end: 220 38 38;
 }
@@ -50,10 +53,10 @@
   --c-ink-950: 241 245 249;
   --c-ink-900: 226 232 240;
   --c-ink-800: 203 213 225;
-  --c-ink-700: 176 190 208;
-  --c-ink-600: 148 163 184;
-  --c-ink-500: 120 136 158;
-  --c-ink-400: 94 110 132;
+  --c-ink-700: 190 204 220;
+  --c-ink-600: 170 186 204;
+  --c-ink-500: 152 168 188;
+  --c-ink-400: 140 156 176;
   --c-ink-300: 70 86 108;
   --c-ink-200: 48 62 82;
   --c-ink-100: 30 42 60;
@@ -62,6 +65,9 @@
   --c-signal: 45 212 191;
   --c-signal-soft: 94 234 212;
   --c-signal-deep: 20 184 166;
+  --c-on-signal: 11 18 32;
+  --c-danger: 252 165 165;
+  --c-danger-soft: 127 29 29;
   --c-moss: 251 191 36;
   --c-moss-soft: 252 211 77;
 
@@ -109,6 +115,15 @@ body {
   outline-offset: 2px;
 }
 
+@layer base {
+  h1, h2, h3, .display {
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
+  }
+}
+
 @layer components {
   .shell {
     @apply mx-auto w-full max-w-shell px-5 sm:px-8 lg:px-12;
@@ -131,7 +146,13 @@ body {
   }
 
   .btn-primary {
-    @apply btn bg-signal text-white hover:bg-signal-deep;
+    @apply btn;
+    background-color: rgb(var(--c-signal));
+    color: rgb(var(--c-on-signal));
+  }
+
+  .btn-primary:hover {
+    background-color: rgb(var(--c-signal-deep));
   }
 
   .btn-ghost {
@@ -143,7 +164,7 @@ body {
   }
 
   .field {
-    @apply w-full rounded-lg border border-ink-950/15 bg-surface px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-400 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20;
+    @apply w-full rounded-lg border border-ink-950/15 bg-surface px-3.5 py-2.5 text-sm text-ink-950 placeholder:text-ink-500 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20;
   }
 
   .label {

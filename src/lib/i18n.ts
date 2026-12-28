@@ -22,7 +22,7 @@ const nl = {
   "home.eyebrow": "Reisarchief · zelfgehost",
   "home.title": "Reizen die je niet wilt vergeten.",
   "home.subtitle":
-    "Travel Hub bundelt reisprogramma's, foto's, verslagen en locaties in één archief. Iedere reis is een eigen entiteit met eigen deelnemers, beheerders en publicatieregels.",
+    "Foto's, verhalen en de route van elke reis, op één tijdlijn — van de eerste vlucht tot de laatste dag.",
   "home.cta.travels": "Bekijk reizen",
   "home.cta.people": "Ontdek personen",
   "home.featured": "Uitgelicht",
@@ -32,9 +32,8 @@ const nl = {
   "home.empty.title": "Nog geen publieke reizen",
   "home.empty.body": "Zodra een reis is gepubliceerd, verschijnt ze hier.",
   "home.cta.title": "Documenteer je eigen reis.",
-  "home.cta.body":
-    "Publishers voegen momenten en foto's toe op één tijdlijn. Beheerders keuren goed en publiceren.",
-  "home.cta.button": "Naar beheer",
+  "home.cta.body": "Vraag toegang aan en bouw je reis op met foto's, verhalen en een kaart.",
+  "home.cta.button": "Reis delen",
   "home.media": "media",
   "home.entries": "verslagen",
   "home.by": "Door",
@@ -202,7 +201,7 @@ const nl = {
     "Bij een reis hoort een reizigerslijst. Je kunt iemand toevoegen die al in het systeem zit, of direct een nieuwe naam intypen. Reizigers kun je daarna aan een moment koppelen.",
   "help.section.language": "Taal",
   "help.section.language.body":
-    "Met de taalknop in de header wissel je tussen Nederlands en Engels. Je keuze wordt in je browser onthouden.",
+    "Met de taalknop in de header wissel je de interface tussen Nederlands en Engels. Reisinhoud en foto's blijven in de taal van de auteur; je keuze wordt in je browser onthouden.",
   "help.section.theme": "Licht en donker",
   "help.section.theme.body":
     "De knop naast de taalknop wisselt tussen een licht en een donker thema.",
@@ -275,13 +274,32 @@ const nl = {
   "notif.failed": "Opslaan mislukt",
   "notif.testFailed": "Testmelding mislukt",
 
+  "nav.skip": "Naar inhoud",
+  "nav.menuOpen": "Menu openen",
+  "nav.menuClose": "Menu sluiten",
+  "trip.stats.kilometres": "{value} km",
+  "trip.filter.clear": "Filters wissen",
+  "trip.confirm.deleteEvent": "Dit moment definitief verwijderen?",
+  "trip.confirm.deleteMedia": "Deze foto of video verwijderen?",
+  "trip.confirm.deleteCover": "De omslagfoto verwijderen?",
+  "trip.confirm.removeTraveler": "Deze reiziger van dit moment halen?",
+  "trip.confirm.removeTravelerTrip": "Deze reiziger van de reis halen?",
+  "trip.photoMenu": "Foto-acties",
+  "map.list": "Lijst van plekken",
+  "map.places": "plekken",
+  "help.group.visitor": "Een reis lezen",
+  "help.group.editor": "Een reis documenteren",
+  "notFound.title": "Deze pagina bestaat niet",
+  "notFound.body": "Deze reis is niet openbaar of bestaat niet meer.",
+  "notFound.trips": "Alle reizen",
+  "notFound.people": "Personen",
   "login.title": "Inloggen",
   "login.subtitle": "Toegang tot de beheeromgeving.",
   "login.email": "E-mailadres",
   "login.password": "Wachtwoord",
   "login.working": "Bezig…",
   "login.error": "E-mailadres of wachtwoord is onjuist.",
-  "login.note": "Accounts worden aangemaakt via een uitnodiging. Neem contact op met de hubbeheerder.",
+  "login.note": "Toegang krijg je via een uitnodiging of een aanvraag. Neem contact op met de hubbeheerder.",
 
   "adm.chipAdmin": "Beheer",
   "adm.chipPublication": "Publicatie",
@@ -630,7 +648,7 @@ const en: Record<keyof typeof nl, string> = {
     "Every trip has a traveler list. You can add someone who is already in the system, or type a new name directly. Travelers can then be linked to a moment.",
   "help.section.language": "Language",
   "help.section.language.body":
-    "Use the language button in the header to switch between Dutch and English. Your choice is remembered in your browser.",
+    "The language button in the header switches the interface between Dutch and English. Trip content and photo captions stay in the author's language; your choice is remembered in your browser.",
   "help.section.theme": "Light and dark",
   "help.section.theme.body": "The button next to the language button switches between a light and a dark theme.",
   "help.section.admin": "Admin",
@@ -702,13 +720,32 @@ const en: Record<keyof typeof nl, string> = {
   "notif.failed": "Save failed",
   "notif.testFailed": "Test notification failed",
 
+  "nav.skip": "Skip to content",
+  "nav.menuOpen": "Open menu",
+  "nav.menuClose": "Close menu",
+  "trip.stats.kilometres": "{value} km",
+  "trip.filter.clear": "Clear filters",
+  "trip.confirm.deleteEvent": "Delete this moment permanently?",
+  "trip.confirm.deleteMedia": "Delete this photo or video?",
+  "trip.confirm.deleteCover": "Remove the cover photo?",
+  "trip.confirm.removeTraveler": "Remove this traveler from this moment?",
+  "trip.confirm.removeTravelerTrip": "Remove this traveler from the trip?",
+  "trip.photoMenu": "Photo actions",
+  "map.list": "List of places",
+  "map.places": "places",
+  "help.group.visitor": "Reading a trip",
+  "help.group.editor": "Documenting a trip",
+  "notFound.title": "This page does not exist",
+  "notFound.body": "This trip is not public or no longer exists.",
+  "notFound.trips": "All trips",
+  "notFound.people": "People",
   "login.title": "Sign in",
   "login.subtitle": "Access to the admin area.",
   "login.email": "Email address",
   "login.password": "Password",
   "login.working": "Working…",
   "login.error": "Email address or password is incorrect.",
-  "login.note": "Accounts are created through an invitation. Contact the hub administrator.",
+  "login.note": "Access is granted through an invitation or an application. Contact the hub administrator.",
 
   "adm.chipAdmin": "Admin",
   "adm.chipPublication": "Publishing",
@@ -880,6 +917,8 @@ export function translate(locale: Locale, key: DictKey, vars?: Record<string, st
   return out;
 }
 
+const DISPLAY_TIME_ZONE = "Europe/Brussels";
+
 export function formatDate(value: string | Date | null, locale: Locale): string {
   if (!value) return "";
   const d = typeof value === "string" ? new Date(value) : value;
@@ -888,6 +927,7 @@ export function formatDate(value: string | Date | null, locale: Locale): string 
     day: "numeric",
     month: "long",
     year: "numeric",
+    timeZone: DISPLAY_TIME_ZONE,
   });
 }
 
@@ -895,12 +935,20 @@ export function formatTime(value: string | Date | null, locale: Locale): string 
   if (!value) return "";
   const d = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleTimeString(locale === "nl" ? "nl-BE" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString(locale === "nl" ? "nl-BE" : "en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: DISPLAY_TIME_ZONE,
+  });
 }
 
 export function formatMonthYear(value: string | Date | null, locale: Locale): string {
   if (!value) return "";
   const d = typeof value === "string" ? new Date(value) : value;
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString(locale === "nl" ? "nl-BE" : "en-GB", { year: "numeric", month: "long" });
+  return d.toLocaleDateString(locale === "nl" ? "nl-BE" : "en-GB", {
+    year: "numeric",
+    month: "long",
+    timeZone: DISPLAY_TIME_ZONE,
+  });
 }

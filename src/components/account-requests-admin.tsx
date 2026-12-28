@@ -49,7 +49,7 @@ export function AccountRequestsAdmin({ requests }: { requests: AccountRequest[] 
 
   return (
     <div className="mt-8">
-      {error && <p role="alert" className="mb-4 text-sm text-signal-deep">{error}</p>}
+      {error && <p role="alert" className="mb-4 text-sm text-danger">{error}</p>}
       {requests.length === 0 ? (
         <div className="rounded-2xl border border-dashed rule px-6 py-12 text-center text-sm text-ink-500">
           {t("adm.requests.empty")}

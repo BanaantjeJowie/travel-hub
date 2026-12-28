@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getLocale } from "@/lib/settings";
@@ -6,6 +7,16 @@ import { formatDate, translate } from "@/lib/i18n";
 import { PersonAvatar } from "@/components/person-avatar";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const person = await prisma.person.findUnique({ where: { slug }, select: { displayName: true, bio: true } });
+  if (!person) return { title: "Travel Hub" };
+  return {
+    title: `${person.displayName} · Travel Hub`,
+    description: person.bio ?? undefined,
+  };
+}
 
 export default async function PersonDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -27,8 +38,11 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
   const moments = await prisma.timelineEvent.findMany({
     where: {
       status: "PUBLISHED",
-      travelers: { some: { personId: person.id } },
       trip: { isPublic: true, isArchived: false },
+      OR: [
+        { travelers: { some: { personId: person.id } } },
+        ...(person.userId ? [{ authorId: person.userId }] : []),
+      ],
     },
     orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
     select: { id: true, title: true, occurredAt: true, trip: { select: { slug: true, title: true } } },
@@ -54,7 +68,7 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
           {publicTrips.length === 0 ? (
             <p className="mt-4 text-sm text-ink-500">{translate(locale, "people.noTrips")}</p>
           ) : (
-            <ul className="mt-4 divide-y rule">
+            <ul className="mt-4 divide-y divide-ink-950/10">
               {publicTrips.map((m) => (
                 <li key={m.id} className="py-4 first:pt-0 last:pb-0">
                   <Link href={`/travels/${m.trip.slug}`} className="display text-xl text-ink-950 hover:text-signal">
@@ -70,7 +84,7 @@ export default async function PersonDetailPage({ params }: { params: Promise<{ s
       {moments.length > 0 && (
         <section className="mt-12 max-w-3xl">
           <h2 className="display text-2xl text-ink-950">{translate(locale, "people.moments")}</h2>
-          <ul className="mt-4 divide-y rule">
+          <ul className="mt-4 divide-y divide-ink-950/10">
             {moments.map((m) => (
               <li key={m.id} className="py-4">
                 <Link href={`/travels/${m.trip.slug}#event-${m.id}`} className="group block">

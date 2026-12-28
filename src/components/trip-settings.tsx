@@ -256,7 +256,7 @@ export function TripSettings({
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-4 max-w-2xl rounded-lg border border-signal/30 bg-signal/5 px-3 py-2 text-sm text-signal-deep">
+        <p role="alert" className="mt-4 max-w-2xl rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -393,7 +393,7 @@ export function TripSettings({
                 aria-pressed={travelerMode === "new"}
                 className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                   travelerMode === "new"
-                    ? "border-signal bg-signal text-white"
+                    ? "border-signal bg-signal text-[rgb(var(--c-on-signal))]"
                     : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                 }`}
               >{t("travelers.quickAdd")}</button>
@@ -403,7 +403,7 @@ export function TripSettings({
                 aria-pressed={travelerMode === "existing"}
                 className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                   travelerMode === "existing"
-                    ? "border-signal bg-signal text-white"
+                    ? "border-signal bg-signal text-[rgb(var(--c-on-signal))]"
                     : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                 }`}
               >{t("adm.ts.existingPerson")}</button>
@@ -488,7 +488,7 @@ export function TripSettings({
                   aria-pressed={memberMode === mode}
                   className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                     memberMode === mode
-                      ? "border-signal bg-signal text-white"
+                      ? "border-signal bg-signal text-[rgb(var(--c-on-signal))]"
                       : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                   }`}
                 >
@@ -593,7 +593,7 @@ export function TripSettings({
           <h2 className="display text-xl text-signal-deep">{t("adm.ts.dangerTitle")}</h2>
           <p className="mt-1 text-sm text-ink-500">{t("adm.ts.dangerHint")}</p>
           {message && <p role="status" className="mt-3 text-sm text-signal-deep">{message}</p>}
-          {error && <p role="alert" className="mt-3 text-sm text-signal-deep">{error}</p>}
+          {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
           {!confirmDelete ? (
             <button
               type="button"

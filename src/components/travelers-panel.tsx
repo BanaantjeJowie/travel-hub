@@ -54,6 +54,7 @@ export function TravelersPanel({
   }
 
   async function remove(travelerId: string) {
+    if (!window.confirm(t("trip.confirm.removeTravelerTrip"))) return;
     setBusy(true);
     await fetch(`/api/trips/${tripId}/travelers?travelerId=${travelerId}`, { method: "DELETE" });
     setBusy(false);
@@ -70,7 +71,7 @@ export function TravelersPanel({
             <h2 className="display text-2xl text-ink-950 sm:text-3xl">{t("travelers.title")}</h2>
             <p className="mt-1 text-sm text-ink-500">{t("travelers.subtitle")}</p>
           </div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-400">{travelers.length}</span>
+          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-500">{travelers.length} {t("travelers.title").toLowerCase()}</span>
         </div>
 
         {travelers.length === 0 ? (
@@ -83,14 +84,14 @@ export function TravelersPanel({
                 className="inline-flex items-center gap-2 rounded-full border border-ink-950/15 bg-surface py-1 pl-1 pr-3"
               >
                 <PersonAvatar person={tr.person} className="h-7 w-7" />
-                <Link href={`/people/${tr.person.slug}`} className="text-sm text-ink-800 hover:text-signal">{tr.person.displayName}</Link>
+                <Link href={`/people/${tr.person.slug}`} className="inline-flex min-h-[28px] items-center text-sm text-ink-800 hover:text-signal">{tr.person.displayName}</Link>
                 {canEdit && (
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => remove(tr.id)}
                     aria-label={`${t("travelers.remove")} ${tr.person.displayName}`}
-                    className="text-ink-400 transition-colors hover:text-signal-deep"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-500 transition-colors hover:text-danger"
                   >
                     ✕
                   </button>
@@ -109,7 +110,7 @@ export function TravelersPanel({
                 aria-pressed={mode === "new"}
                 className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                   mode === "new"
-                    ? "border-signal bg-signal text-white"
+                    ? "border-signal bg-signal text-[rgb(var(--c-on-signal))]"
                     : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                 }`}
               >
@@ -121,7 +122,7 @@ export function TravelersPanel({
                 aria-pressed={mode === "existing"}
                 className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
                   mode === "existing"
-                    ? "border-signal bg-signal text-white"
+                    ? "border-signal bg-signal text-[rgb(var(--c-on-signal))]"
                     : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                 }`}
               >
@@ -169,7 +170,7 @@ export function TravelersPanel({
             </div>
 
             {error && (
-              <p role="alert" className="text-xs text-signal-deep">
+              <p role="alert" className="text-xs text-danger">
                 {error}
               </p>
             )}

@@ -132,7 +132,7 @@ export function SiteSettings({
                   aria-pressed={nextLocale === code}
                   className={`rounded-full border px-4 py-2 text-sm transition-colors ${
                     nextLocale === code
-                      ? "border-signal bg-signal text-white"
+                      ? "border-signal bg-signal text-[rgb(var(--c-on-signal))]"
                       : "border-ink-950/20 text-ink-700 hover:border-ink-950/45"
                   }`}
                 >
@@ -206,7 +206,7 @@ export function SiteSettings({
             {hasWebhook ? translate(locale, "notif.configured") : translate(locale, "notif.notConfigured")}
           </p>
           {hookMessage && <p role="status" className="mt-3 text-sm text-moss">{hookMessage}</p>}
-          {hookError && <p role="alert" className="mt-3 text-sm text-signal-deep">{hookError}</p>}
+          {hookError && <p role="alert" className="mt-3 text-sm text-danger">{hookError}</p>}
           <div className="mt-4 space-y-2">
             <label htmlFor="notif-webhook" className="label">{translate(locale, "notif.webhookLabel")}</label>
             <input

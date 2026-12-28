@@ -19,8 +19,8 @@ export function LocaleToggle({ className = "" }: { className?: string }) {
           onClick={() => setLocale(code)}
           aria-pressed={locale === code}
           title={LOCALE_LABELS[code]}
-          className={`rounded-[3px] px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
-            locale === code ? "bg-signal text-white" : "text-ink-500 hover:text-ink-950"
+          className={`inline-flex min-h-[44px] min-w-[36px] items-center justify-center rounded-[3px] px-2 py-1 font-mono text-[11px] uppercase tracking-wider transition-colors ${
+            locale === code ? "bg-signal text-[rgb(var(--c-on-signal))]" : "text-ink-500 hover:text-ink-950"
           }`}
         >
           {code}

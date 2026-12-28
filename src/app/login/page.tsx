@@ -62,6 +62,8 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="field"
+              aria-invalid={!!error}
+              aria-describedby={error ? "login-error" : undefined}
             />
           </div>
           <div>
@@ -76,11 +78,13 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="field"
+              aria-invalid={!!error}
+              aria-describedby={error ? "login-error" : undefined}
             />
           </div>
 
           {error && (
-            <p role="alert" className="rounded-lg border border-signal/30 bg-signal/5 px-3 py-2 text-sm text-signal-deep">
+            <p id="login-error" role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
               {error}
             </p>
           )}

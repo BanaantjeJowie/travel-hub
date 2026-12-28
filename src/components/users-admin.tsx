@@ -98,7 +98,7 @@ export function UsersAdmin({
   return (
     <div className="mt-8 space-y-2">
       {error && (
-        <p role="alert" className="rounded-lg border border-signal/30 bg-signal/5 px-3 py-2 text-sm text-signal-deep">
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
           {error}
         </p>
       )}
@@ -115,11 +115,11 @@ export function UsersAdmin({
                 <div>
                   <p className="font-medium text-ink-950">
                     {u.name}
-                    {isSelf && <span className="ml-2 font-mono text-[10px] uppercase tracking-wider text-ink-400">{t("adm.you")}</span>}
+                    {isSelf && <span className="ml-2 font-mono text-[11px] uppercase tracking-wider text-ink-400">{t("adm.you")}</span>}
                   </p>
                   <p className="text-xs text-ink-500">{u.email}</p>
                   {u.person && (
-                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-ink-400">
+                    <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-ink-400">
                       {t("adm.profile")}: {u.person.displayName}
                     </p>
                   )}

@@ -1,9 +1,29 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getSessionUser, canPublishToTrip, canViewTrip } from "@/lib/rbac";
 import { TripTimeline } from "@/components/trip-timeline";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const trip = await prisma.trip.findUnique({
+    where: { slug },
+    select: { id: true, title: true, summary: true, coverKey: true, isPublic: true, isArchived: true },
+  });
+  if (!trip || !trip.isPublic || trip.isArchived) return { title: "Travel Hub" };
+  const image = trip.coverKey ? `/api/trips/${trip.id}/cover/file` : undefined;
+  return {
+    title: trip.title,
+    description: trip.summary ?? undefined,
+    openGraph: {
+      title: trip.title,
+      description: trip.summary ?? undefined,
+      images: image ? [{ url: image }] : undefined,
+    },
+  };
+}
 
 export default async function TravelDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

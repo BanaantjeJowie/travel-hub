@@ -32,6 +32,10 @@ const config: Config = {
           DEFAULT: "rgb(var(--c-moss) / <alpha-value>)",
           soft: "rgb(var(--c-moss-soft) / <alpha-value>)",
         },
+        danger: {
+          DEFAULT: "rgb(var(--c-danger) / <alpha-value>)",
+          soft: "rgb(var(--c-danger-soft) / <alpha-value>)",
+        },
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],

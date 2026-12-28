@@ -20,14 +20,13 @@ export default async function PeoplePage() {
       bio: true,
       avatarKey: true,
       user: { select: { id: true, avatarKey: true } },
-      _count: { select: { travelerTrips: true } },
+      _count: { select: { travelerTrips: { where: { trip: { isPublic: true, isArchived: false } } } } },
     },
   });
 
   return (
     <div className="shell py-14">
-      <span className="chip">{translate(locale, "people.eyebrow")}</span>
-      <h1 className="display mt-4 text-5xl text-ink-950">{translate(locale, "people.title")}</h1>
+      <h1 className="display text-5xl text-ink-950">{translate(locale, "people.title")}</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-500">
         {translate(locale, "people.subtitle")}
       </p>

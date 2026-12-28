@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLocale } from "./locale-provider";
 
 export function AccountRequestForm() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState("");
@@ -22,7 +22,7 @@ export function AccountRequestForm() {
       const res = await fetch("/api/account-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, reason, website }),
+        body: JSON.stringify({ name, email, reason, website, locale }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -81,6 +81,8 @@ export function AccountRequestForm() {
           <label htmlFor="req-reason" className="label">{t("request.reason")}</label>
           <textarea
             id="req-reason"
+            aria-describedby="req-reason-hint"
+            aria-invalid={!!error}
             rows={5}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -90,13 +92,14 @@ export function AccountRequestForm() {
             placeholder={t("request.reasonPlaceholder")}
             className="field"
           />
+          <p id="req-reason-hint" className="mt-1 text-xs text-ink-500">Minstens 10 tekens · At least 10 characters</p>
         </div>
         <div className="hidden" aria-hidden="true">
           <label htmlFor="req-website">Website</label>
           <input id="req-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
         </div>
         {error && (
-          <p role="alert" className="rounded-lg border border-signal/30 bg-signal/5 px-3 py-2 text-sm text-signal-deep">{error}</p>
+          <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">{error}</p>
         )}
         <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? t("request.working") : t("request.submit")}

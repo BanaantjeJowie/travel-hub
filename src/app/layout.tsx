@@ -29,6 +29,10 @@ export const metadata: Metadata = {
     template: "%s · Travel Hub",
   },
   description: "Centraal platform voor het beheren, documenteren en delen van reizen.",
+  openGraph: {
+    siteName: "Travel Hub",
+    type: "website",
+  },
 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem('th-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;

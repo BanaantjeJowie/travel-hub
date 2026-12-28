@@ -409,3 +409,15 @@ request in English. The Dutch chapters are the user-facing documentation and are
 BookStack.
 
 **Consequences:** Do not translate the Dutch chapters unless asked.
+
+### 2026-12-28 — Impeccable critique pass (accessibility, contrast, UX)
+
+- Date/time formatters render in `Europe/Brussels` so trip dates do not shift per visitor timezone.
+- Introduced AA-compliant light/dark contrast tokens: darker light `ink` ramp and `signal`, `--c-on-signal` for button text, darker category colours and dark text on pastel chips in dark mode, `danger` token for errors; 11px minimum functional microtext; balanced headings and pretty paragraphs.
+- Accessible clustered map (count badges, popup lists, keyboard markers, wheel zoom only after focus, places list) with filters applied to map pins/counts and a clear-filters action.
+- Added skip link, keyboard-accessible file inputs (sr-only), lightbox focus trap and focus restore, larger tap targets, Escape/focus management in the mobile menu, active navigation state.
+- Uploads and traveler changes use `router.refresh()`; destructive actions confirm; photo delete visible on touch; new-moment form keeps a local draft and has a hero shortcut; help split into visitor/editor sections.
+- Trip/person metadata and Open Graph, branded 404, revised homepage/login copy, print header country/city split, hidden zero entry counts, responsive grids, footer spacing, locale-aware distances.
+- EN toggle is an interface-language switch; account-request API errors now follow the selected locale. Trip content stays in the author's language.
+- The example trip retains its March 2027 dates and generated illustrations; the stray "DIT IS EEN VOORBEELD" line was removed from its live info field.
+- Verified on dev and prod: lint, typecheck, 22 tests, build; Impeccable detector 0 findings on all 7 public pages.

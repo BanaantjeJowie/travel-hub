@@ -86,3 +86,22 @@ beginschema-DDL in `prisma/migrations/00000000000000_init/migration.sql`.
 `npm test` draait de unittests in `tests/` met de ingebouwde Node-testrunner via `tsx`
 (validatie/PATCH-schema's, i18n, categorieën, geocaching). CI draait naast typecheck en
 build ook `npm test`.
+
+## UI-kwaliteit controleren
+
+Na wijzigingen aan publieke pagina's:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+Optioneel met de Impeccable-skill (vanaf de repo-root, via `sh`):
+
+```bash
+sh ~/.hermes/skills/creative/impeccable/scripts/impeccable detect --json http://192.168.0.115:3200/travels/vives-china-2027-itinerary
+```
+
+De detector gebruikt een Chromium met `--no-sandbox` (zie `$IMPECCABLE_BROWSER`); bij 0 bevindingen zijn er geen contrast-, tekstgrootte- of hover-layoutproblemen gevonden. De dev-omgeving draait op poort 3200 en is alleen via LAN bereikbaar.

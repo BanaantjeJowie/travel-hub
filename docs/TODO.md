@@ -3,7 +3,7 @@
 Remaining tasks, known bugs, technical debt and suggested next steps. Priorities are
 suggestions; confirm with the owner before starting anything that changes behaviour.
 
-_Last updated: 2026-12-27, after the maintenance round and the production + dev deployment._
+_Last updated: 2026-12-28, after the Impeccable accessibility/UX pass._
 
 ---
 
@@ -34,6 +34,22 @@ _Last updated: 2026-12-27, after the maintenance round and the production + dev 
   momenten op persoonsprofielen en klikbare reizigersnamen.
 - Discord-notificaties met configureerbare webhook (Beheer → Site) en accountaanvragen
   (`/request-account`, `/admin/requests`, rate limited).
+
+## Done in the 2026-12-28 Impeccable critique pass
+
+- `format*` helpers pinned to `Europe/Brussels`.
+- AA contrast tokens for light/dark, `on-signal` button text, darkened category colours, `danger` error colour, 11px minimum microtext, balanced/pretty text wrapping.
+- Accessible map (clustered pins with count badges, keyboard markers, wheel zoom after focus, places list), filter-aware map and counts, clear-filters action.
+- Skip link, keyboard accessible uploads (sr-only inputs), lightbox focus trap/restore, larger tap targets, mobile menu Escape/focus handling, active nav state.
+- Uploads/traveler changes use `router.refresh()`; delete confirmations; touch-visible photo delete; local draft and hero shortcut for a new moment; split visitor/editor help.
+- Metadata/Open Graph for trips and people, branded 404, homepage/login copy, print header, hidden zero entries, responsive grids, footer spacing, locale-aware distances.
+- NL/EN toggle documented as interface language; account-request API errors follow the selected locale.
+- Detector run: 0 findings on all 7 public pages (dev full run; production spot-check on home, trip, person and request-account).
+
+### Known limitation / deliberate choice
+
+- Trip content (titles, stories, captions) is not translated by the EN toggle; only the interface is localised.
+- The example trip `vives-china-2027-itinerary` keeps its March 2027 dates and generated illustration images by product decision.
 
 ---
 

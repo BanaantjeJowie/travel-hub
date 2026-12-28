@@ -23,6 +23,7 @@ Alle kleuren staan als CSS-variabelen in `src/app/globals.css` en worden in `tai
 | `surface` | `17 26 44` | Kaarten en panelen |
 | `ink-950` | `241 245 249` | Hoofdtekst |
 | `signal` | `45 212 191` | Primaire actie / links (helder teal) |
+| `on-signal` | `11 18 32` | Tekst op `signal` in donker thema (donkere tekst op teal) |
 | `signal-deep` | `20 184 166` | Hover / diepere teal |
 | `moss` | `251 191 36` | Accent (amber) |
 
@@ -43,16 +44,24 @@ Elk tijdlijnmoment kan een categorie hebben (`src/lib/categories.ts`). De kleur 
 
 | Categorie | Variabele | Licht | Donker |
 |---|---|---|---|
-| Vertrek | `--cat-start` | `13 148 136` | `45 212 191` |
-| Transport | `--cat-transport` | `37 99 235` | `96 165 250` |
-| Overnachting | `--cat-hotel` | `124 58 237` | `167 139 250` |
-| Eten | `--cat-food` | `217 119 6` | `251 191 36` |
+| Vertrek | `--cat-start` | `15 118 110` | `45 212 191` |
+| Transport | `--cat-transport` | `29 78 216` | `96 165 250` |
+| Overnachting | `--cat-hotel` | `109 40 217` | `167 139 250` |
+| Eten | `--cat-food` | `161 98 7` | `251 191 36` |
 | Bezienswaardigheid | `--cat-sightseeing` | `190 24 93` | `244 114 182` |
-| Activiteit | `--cat-activity` | `22 163 74` | `74 222 128` |
+| Activiteit | `--cat-activity` | `21 128 61` | `74 222 128` |
 | Bedrijfsbezoek | `--cat-business` | `71 85 105` | `148 163 184` |
 | Einde reis | `--cat-end` | `220 38 38` | `248 113 113` |
 
 Dezelfde variabele kleurt de tijdlijnstip, de categoriebadge en de pin op de kaart.
+
+## Contrast en toegankelijkheid
+
+- Licht thema: `ink-400` (#5C6B7F), `ink-500` (#4C5B6F), `ink-600` (#404E62) en `signal` (#0F766E) halen minstens WCAG AA (4.5:1) op `paper` en wit. Gebruik voor leesbare metadata geen lichtere tinten dan `ink-400`.
+- Donker thema: `ink-400/500/600` zijn opgehelderd; primaire knoppen gebruiken `rgb(var(--c-on-signal))` (donker) i.p.v. wit op helder teal. Categorie-chips gebruiken in donker thema donkere tekst (`dark:text-[#0b1220]`).
+- Foutmeldingen gebruiken de `danger`-tokens (`--c-danger` / `--c-danger-soft`), niet `signal`.
+- Koppen en display-tekst gebruiken `text-wrap: balance`, alinea's `text-wrap: pretty`.
+- Functionele microtekst is minimaal 11px; tapdoelen voor header- en kaartbediening zijn waar mogelijk 44px.
 
 ## Typografie
 

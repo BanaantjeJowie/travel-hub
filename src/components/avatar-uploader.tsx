@@ -77,7 +77,7 @@ export function AvatarUploader({
           onChange={(e) => upload(e.target.files?.[0] ?? null)}
         />
         {error && (
-          <p role="alert" className="mt-1 text-xs text-signal-deep">
+          <p role="alert" className="mt-1 text-xs text-danger">
             {error}
           </p>
         )}

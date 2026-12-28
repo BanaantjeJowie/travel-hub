@@ -57,7 +57,10 @@ export default async function TripPrintPage({ params }: { params: Promise<{ slug
           {trip.startDate ? formatDate(trip.startDate, locale) : ""}
           {trip.endDate ? ` – ${formatDate(trip.endDate, locale)}` : ""}
           {trip.author ? ` · ${trip.author.name}` : ""}
-          {[...trip.countries, ...trip.cities].length > 0 ? ` · ${[...trip.countries, ...trip.cities].join(", ")}` : ""}
+          {trip.countries.length > 0 ? ` · ${trip.countries.join(", ")}` : ""}
+          {trip.cities.length > 0
+            ? ` · ${trip.cities.length} ${trip.cities.length === 1 ? translate(locale, "trip.stats.cities") : translate(locale, "trip.stats.cities")}`
+            : ""}
         </p>
         {trip.summary && <p className="mt-4 text-base leading-relaxed text-ink-700 print:text-black">{trip.summary}</p>}
         {trip.intro && <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-600 print:text-black">{trip.intro}</div>}

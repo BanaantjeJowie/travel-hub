@@ -33,7 +33,7 @@ export function AdminNav({ isHubAdmin }: { isHubAdmin: boolean }) {
           key={item.href}
           href={item.href}
           className={`block rounded-lg px-3 py-2 text-sm transition-colors ${
-            active ? "bg-signal text-white" : "text-ink-600 hover:bg-ink-950/[0.05] hover:text-ink-950"
+            active ? "bg-signal text-[rgb(var(--c-on-signal))]" : "text-ink-600 hover:bg-ink-950/[0.05] hover:text-ink-950"
           }`}
         >
           {t(item.key)}
@@ -46,7 +46,7 @@ export function AdminNav({ isHubAdmin }: { isHubAdmin: boolean }) {
       {render(items)}
       {isHubAdmin && (
         <>
-          <p className="mt-4 hidden px-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-400 lg:block">
+          <p className="mt-4 hidden px-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-400 lg:block">
             {t("admin.hub")}
           </p>
           {render(hubItems)}

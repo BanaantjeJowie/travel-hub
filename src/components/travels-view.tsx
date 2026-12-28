@@ -21,8 +21,7 @@ export function TravelsView({ trips }: { trips: TripCard[] }) {
 
   return (
     <div className="shell py-14">
-      <span className="chip">{t("travels.eyebrow")}</span>
-      <h1 className="display mt-4 text-5xl text-ink-950">{t("travels.title")}</h1>
+      <h1 className="display text-5xl text-ink-950">{t("travels.title")}</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-500">{t("travels.subtitle")}</p>
 
       {trips.length === 0 ? (
@@ -31,7 +30,7 @@ export function TravelsView({ trips }: { trips: TripCard[] }) {
           <p className="mt-2 text-sm text-ink-500">{t("travels.empty.body")}</p>
         </div>
       ) : (
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={`mt-12 grid gap-6 sm:grid-cols-2 ${trips.length >= 3 ? "lg:grid-cols-3" : ""}`}>
           {trips.map((trip) => (
             <Link key={trip.id} href={`/travels/${trip.slug}`} className="card card-hover group flex flex-col overflow-hidden">
               <div className="relative aspect-[16/10] overflow-hidden bg-ink-100">
@@ -68,9 +67,11 @@ export function TravelsView({ trips }: { trips: TripCard[] }) {
                   <span>
                     {trip._count.media} {t("home.media")}
                   </span>
-                  <span>
-                    {trip._count.entries} {t("home.entries")}
-                  </span>
+                  {trip._count.entries > 0 && (
+                    <span>
+                      {trip._count.entries} {t("home.entries")}
+                    </span>
+                  )}
                 </div>
               </div>
             </Link>

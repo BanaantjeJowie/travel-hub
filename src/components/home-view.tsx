@@ -39,8 +39,7 @@ export function HomeView({
         <div className="pointer-events-none absolute -left-24 bottom-0 h-64 w-64 rounded-full bg-moss/10 blur-3xl" />
         <div className="shell relative grid gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
           <div className="flex flex-col justify-center">
-            <span className="chip w-fit">{t("home.eyebrow")}</span>
-            <h1 className="display mt-6 max-w-2xl text-[clamp(2.6rem,6vw,4.6rem)] leading-[1.02] text-ink-950">
+            <h1 className="display max-w-2xl text-[clamp(2.6rem,6vw,4.6rem)] leading-[1.02] text-ink-950">
               {title}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-600">{subtitle}</p>
@@ -71,7 +70,7 @@ export function HomeView({
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
               <div className="relative">
-                <span className="inline-flex rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm">
+                <span className="inline-flex rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-white/90 backdrop-blur-sm">
                   {t("home.featured")}
                 </span>
                 <h2 className="display mt-3 text-3xl leading-tight text-white">{featured.title}</h2>
@@ -105,7 +104,7 @@ export function HomeView({
             <p className="mt-2 text-sm text-ink-500">{t("home.empty.body")}</p>
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`mt-10 grid gap-6 sm:grid-cols-2 ${trips.length >= 3 ? "lg:grid-cols-3" : ""}`}>
             {trips.map((trip) => (
               <Link key={trip.id} href={`/travels/${trip.slug}`} className="card card-hover group flex flex-col overflow-hidden">
                 <div className="relative aspect-[16/10] overflow-hidden bg-ink-100">
@@ -142,9 +141,11 @@ export function HomeView({
                     <span>
                       {trip._count.media} {t("home.media")}
                     </span>
-                    <span>
-                      {trip._count.entries} {t("home.entries")}
-                    </span>
+                    {trip._count.entries > 0 && (
+                      <span>
+                        {trip._count.entries} {t("home.entries")}
+                      </span>
+                    )}
                   </div>
                 </div>
               </Link>
@@ -160,7 +161,7 @@ export function HomeView({
             <h2 className="display text-3xl text-ink-950">{t("home.cta.title")}</h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-500">{t("home.cta.body")}</p>
           </div>
-          <Link href="/login" className="btn-primary shrink-0">
+          <Link href="/request-account" className="btn-primary shrink-0">
             {t("home.cta.button")}
           </Link>
         </div>

@@ -134,6 +134,35 @@ export function TripTimeline({
   const [exifHint, setExifHint] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(`travelhub-draft-${trip.id}`);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as { title?: string; body?: string; date?: string; location?: string; category?: string };
+      if (draft.title) setNewTitle(draft.title);
+      if (draft.body) setNewBody(draft.body);
+      if (draft.date) setNewDate(draft.date);
+      if (draft.location) setNewLocation(draft.location);
+      if (draft.category) setNewCategory(draft.category);
+    } catch {
+      /* geen draft */
+    }
+  }, [trip.id]);
+
+  useEffect(() => {
+    if (!canEdit) return;
+    const draft = { title: newTitle, body: newBody, date: newDate, location: newLocation, category: newCategory };
+    try {
+      if (newTitle || newBody || newDate || newLocation || newCategory) {
+        window.localStorage.setItem(`travelhub-draft-${trip.id}`, JSON.stringify(draft));
+      } else {
+        window.localStorage.removeItem(`travelhub-draft-${trip.id}`);
+      }
+    } catch {
+      /* opslag niet beschikbaar */
+    }
+  }, [canEdit, trip.id, newTitle, newBody, newDate, newLocation, newCategory]);
+
   const cardRefs = useRef<Map<string, HTMLLIElement>>(new Map());
   const timelineRef = useRef<HTMLDivElement>(null);
 
@@ -215,6 +244,7 @@ export function TripTimeline({
   }
 
   async function removeCover() {
+    if (!window.confirm(t("trip.confirm.deleteCover"))) return;
     setCoverUploading(true);
     await fetch(`/api/trips/${trip.id}/cover`, { method: "DELETE" });
     setCoverUploading(false);
@@ -289,12 +319,17 @@ export function TripTimeline({
     setExifHint(null);
     setNewFiles([]);
     if (fileInputRef.current) fileInputRef.current.value = "";
+    try {
+      window.localStorage.removeItem(`travelhub-draft-${trip.id}`);
+    } catch {
+      /* opslag niet beschikbaar */
+    }
     router.refresh();
   }
 
   const mapPoints = useMemo(
     () =>
-      events
+      filteredEvents
         .filter((ev) => typeof ev.latitude === "number" && typeof ev.longitude === "number")
         .map((ev) => ({
           id: ev.id,
@@ -305,15 +340,21 @@ export function TripTimeline({
           date: ev.occurredAt ? formatDate(ev.occurredAt, locale) : null,
           category: ev.category,
         })),
-    [events, locale],
+    [filteredEvents, locale],
   );
 
-  function openLightbox(media: Media[], index: number) {
+  const clearFilters = useCallback(() => {
+    setQuery("");
+    setCategoryFilter("");
+    setTravelerFilter("");
+  }, []);
+
+  function openLightbox(media: Media[], index: number, momentTitle: string) {
     setLightbox({
-      items: media.map((m) => ({
+      items: media.map((m, i) => ({
         id: m.id,
         src: `/api/media/${m.id}/file?v=original`,
-        alt: m.title ?? m.originalName,
+        alt: m.title ?? `${momentTitle} — ${i + 1}`,
         caption: m.title,
         kind: m.kind,
       })),
@@ -370,27 +411,19 @@ export function TripTimeline({
               )}
               <span><span className="font-semibold text-ink-800">{events.length}</span> {t("trip.moments")}</span>
               <span><span className="font-semibold text-ink-800">{mediaCount}</span> {t("home.media")}</span>
-              {trip.countries.length > 0 && (
-                <span><span className="font-semibold text-ink-800">{trip.countries.length}</span> {t("trip.stats.countries")}</span>
-              )}
-              {trip.cities.length > 0 && (
-                <span><span className="font-semibold text-ink-800">{trip.cities.length}</span> {t("trip.stats.cities")}</span>
-              )}
-              {distanceKm > 0 && (
-                <span><span className="font-semibold text-ink-800">{distanceKm}</span> km</span>
-              )}
             </div>
           )}
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <Link href={`/travels/${trip.slug}/print`} target="_blank" className="btn-ghost px-3 py-1.5 text-xs">
-              {t("trip.print")}
-            </Link>
-            {hasCoords && (
-              <a href={`/api/trips/${trip.id}/gpx`} className="btn-ghost px-3 py-1.5 text-xs">
-                {t("trip.gpx")}
-              </a>
-            )}
-          </div>
+          {trip.cities.length > 0 || distanceKm > 0 ? (
+            <p className="mt-4 text-sm text-ink-500">
+              {trip.cities.length > 0 && `${trip.cities.length} ${t("trip.stats.cities")}`}
+              {trip.cities.length > 0 && distanceKm > 0 ? " · " : ""}
+              {distanceKm > 0 &&
+                t("trip.stats.kilometres").replace(
+                  "{value}",
+                  distanceKm.toLocaleString(locale === "nl" ? "nl-BE" : "en-GB"),
+                )}
+            </p>
+          ) : null}
           {trip.author && (
             <div className="mt-5 flex items-center gap-2.5">
               {trip.author.avatarKey ? (
@@ -413,15 +446,18 @@ export function TripTimeline({
 
           {canEdit && (
             <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+              <a href="#new-moment" className="btn-primary px-4 py-2 text-xs">
+                + {t("trip.newMoment")}
+              </a>
               <button type="button" onClick={() => setEditingTrip((v) => !v)} className="btn-ghost text-xs">
                 {editingTrip ? t("trip.close") : t("trip.editTripInfo")}
               </button>
-              <label className="btn-ghost cursor-pointer text-xs">
+              <label className="btn-ghost cursor-pointer text-xs focus-within:ring-2 focus-within:ring-signal/50">
                 {coverUploading ? t("trip.uploading") : trip.coverKey ? t("trip.cover.replace") : t("trip.cover.add")}
                 <input
                   type="file"
                   accept="image/*"
-                  className="hidden"
+                  className="sr-only"
                   disabled={coverUploading}
                   onChange={(e) => uploadCover(e.target.files?.[0] ?? null)}
                 />
@@ -505,7 +541,7 @@ export function TripTimeline({
           <div className="shell py-10 sm:py-12">
             <div className="flex items-end justify-between gap-4">
               <h2 className="display text-2xl text-ink-950 sm:text-3xl">{t("trip.route")}</h2>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-ink-400">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-ink-500">
                 {mapPoints.length} {mapPoints.length === 1 ? t("trip.place") : t("trip.places")}
               </span>
             </div>
@@ -523,19 +559,19 @@ export function TripTimeline({
           <div>
             <h2 className="display text-2xl text-ink-950 sm:text-3xl">{t("trip.underway")}</h2>
           </div>
-          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-400">
-            {events.length} {events.length === 1 ? t("trip.moment") : t("trip.moments")}
+          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-500">
+            {filteredEvents.length} {filteredEvents.length === 1 ? t("trip.moment") : t("trip.moments")}
           </span>
         </div>
 
         {error && (
-          <p role="alert" className="mt-4 rounded-lg border border-signal/30 bg-signal/5 px-3 py-2 text-sm text-signal-deep">
+          <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
             {error}
           </p>
         )}
 
         {canEdit && (
-          <form onSubmit={addEvent} className="panel mt-6 max-w-2xl space-y-4 p-4 sm:p-6">
+          <form id="new-moment" onSubmit={addEvent} className="panel mt-6 max-w-2xl scroll-mt-24 space-y-4 p-4 sm:p-6">
             <h3 className="display text-xl text-ink-950">{t("trip.newMoment")}</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
@@ -592,7 +628,7 @@ export function TripTimeline({
                   multiple
                   accept="image/*,video/mp4,video/quicktime"
                   onChange={(e) => handleFilesSelected(Array.from(e.target.files ?? []))}
-                  className="block w-full text-sm text-ink-600 file:mr-3 file:rounded-full file:border-0 file:bg-signal file:px-4 file:py-2 file:text-xs file:font-medium file:text-white hover:file:bg-signal-deep"
+                  className="block w-full text-sm text-ink-600 file:mr-3 file:rounded-full file:border-0 file:bg-signal file:px-4 file:py-2 file:text-xs file:font-medium file:text-[rgb(var(--c-on-signal))] hover:file:bg-signal-deep"
                 />
                 {newFiles.length > 0 && (
                   <p className="mt-1 text-xs text-ink-500">
@@ -658,7 +694,10 @@ export function TripTimeline({
             </div>
             {filteredEvents.length === 0 ? (
               <div className="mt-8 rounded-2xl border border-dashed rule px-6 py-12 text-center text-sm text-ink-500">
-                {t("trip.filter.noResults")}
+                <p>{t("trip.filter.noResults")}</p>
+                <button type="button" onClick={clearFilters} className="btn-ghost mt-3 px-4 py-2 text-xs">
+                  {t("trip.filter.clear")}
+                </button>
               </div>
             ) : (
           <ol className="relative mt-8 space-y-8 before:absolute before:left-[7px] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-ink-200 sm:before:left-[167px]">
@@ -686,6 +725,19 @@ export function TripTimeline({
             )}
           </>
         )}
+      </section>
+
+      <section className="border-t rule">
+        <div className="shell flex flex-wrap items-center gap-2 py-6">
+          <Link href={`/travels/${trip.slug}/print`} target="_blank" className="btn-ghost px-3 py-1.5 text-xs">
+            {t("trip.print")}
+          </Link>
+          {hasCoords && (
+            <a href={`/api/trips/${trip.id}/gpx`} className="btn-ghost px-3 py-1.5 text-xs">
+              {t("trip.gpx")}
+            </a>
+          )}
+        </div>
       </section>
 
       {/* Back to top */}
@@ -732,11 +784,12 @@ function EventCard({
   call: (url: string, method: string, body?: unknown) => Promise<unknown>;
   active: boolean;
   tripTravelers: { id: string; person: PersonLite }[];
-  onOpenLightbox: (media: Media[], index: number) => void;
+  onOpenLightbox: (media: Media[], index: number, momentTitle: string) => void;
   onShowOnMap: () => void;
   registerRef: (el: HTMLLIElement | null) => void;
 }) {
   const { t, locale } = useLocale();
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(event.title);
   const [body, setBody] = useState(event.body ?? "");
@@ -782,13 +835,14 @@ function EventCard({
       }
     } finally {
       setUploading(false);
-      window.location.reload();
+      router.refresh();
     }
   }
 
   async function removeMedia(mediaId: string) {
+    if (!window.confirm(t("trip.confirm.deleteMedia"))) return;
     await fetch(`/api/media/${mediaId}`, { method: "DELETE" });
-    window.location.reload();
+    router.refresh();
   }
 
   async function addTraveler() {
@@ -801,13 +855,14 @@ function EventCard({
     if (res.ok) {
       setTravelerPick("");
       setAddingTraveler(false);
-      window.location.reload();
+      router.refresh();
     }
   }
 
   async function removeTraveler(personId: string) {
+    if (!window.confirm(t("trip.confirm.removeTraveler"))) return;
     await fetch(`/api/events/${event.id}/travelers?personId=${personId}`, { method: "DELETE" });
-    window.location.reload();
+    router.refresh();
   }
 
   return (
@@ -833,7 +888,7 @@ function EventCard({
           <button
             type="button"
             onClick={onShowOnMap}
-            className="mt-2 inline-flex items-start gap-1 text-left font-mono text-[11px] uppercase tracking-wider text-signal underline-offset-4 hover:underline"
+            className="mt-1 inline-flex min-h-[24px] items-start gap-1 py-1 text-left font-mono text-[11px] uppercase tracking-wider text-signal underline-offset-4 hover:underline"
             title={t("trip.viewOnMap")}
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="mt-0.5 shrink-0">
@@ -888,7 +943,7 @@ function EventCard({
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {cat && (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-white dark:text-[#0b1220]"
                     style={{ backgroundColor: color }}
                   >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -920,8 +975,12 @@ function EventCard({
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => call(`/api/events/${event.id}`, "DELETE")}
-                    className="btn-quiet px-2 py-1 text-[11px] text-signal-deep"
+                    onClick={() => {
+                      if (window.confirm(t("trip.confirm.deleteEvent"))) {
+                        void call(`/api/events/${event.id}`, "DELETE");
+                      }
+                    }}
+                    className="btn-quiet px-2 py-1 text-[11px] text-danger"
                   >
                     {t("trip.delete")}
                   </button>
@@ -942,16 +1001,16 @@ function EventCard({
             {event.travelers.map((tr) => (
               <span
                 key={tr.id}
-                className="inline-flex items-center gap-1.5 rounded-full border border-ink-950/15 bg-paper px-2 py-1 text-xs text-ink-700"
+                className="inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-ink-950/15 bg-paper px-2 py-1.5 text-xs text-ink-700"
               >
                 <PersonAvatar person={tr.person} className="h-4 w-4" />
-                <Link href={`/people/${tr.person.slug}`} className="hover:text-signal">{tr.person.displayName}</Link>
+                <Link href={`/people/${tr.person.slug}`} className="inline-flex min-h-[24px] items-center py-1 hover:text-signal">{tr.person.displayName}</Link>
                 {canEdit && (
                   <button
                     type="button"
                     onClick={() => removeTraveler(tr.person.id)}
                     aria-label={`${t("travelers.remove")} ${tr.person.displayName}`}
-                    className="ml-0.5 text-ink-400 transition-colors hover:text-signal-deep"
+                    className="ml-0.5 inline-flex h-6 w-6 items-center justify-center text-ink-500 transition-colors hover:text-danger"
                   >
                     ✕
                   </button>
@@ -1001,9 +1060,9 @@ function EventCard({
               <div key={m.id} className="group relative">
                 <button
                   type="button"
-                  onClick={() => onOpenLightbox(event.media, i)}
+                  onClick={() => onOpenLightbox(event.media, i, event.title)}
                   className="relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-ink-100"
-                  aria-label={`${t("trip.viewMoment")}: ${m.title ?? m.originalName}`}
+                  aria-label={`${t("trip.viewMoment")}: ${m.title ?? event.title}`}
                 >
                   {m.kind === "VIDEO" ? (
                     <>
@@ -1026,7 +1085,7 @@ function EventCard({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={`/api/media/${m.id}/file?v=thumb`}
-                      alt={m.title ?? m.originalName}
+                      alt={m.title ?? event.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                     />
@@ -1037,7 +1096,7 @@ function EventCard({
                     type="button"
                     onClick={() => removeMedia(m.id)}
                     aria-label={t("trip.delete")}
-                    className="absolute right-1.5 top-1.5 hidden rounded-full bg-black/70 px-2 py-0.5 text-[11px] text-white group-hover:block"
+                    className="absolute right-1.5 top-1.5 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/70 text-sm text-white opacity-90 transition-opacity hover:opacity-100"
                   >
                     ✕
                   </button>
@@ -1049,19 +1108,19 @@ function EventCard({
 
         {canEdit && (
           <div className="mt-4">
-            <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-ink-500 hover:text-signal">
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded px-1 text-xs text-ink-500 hover:text-signal focus-within:ring-2 focus-within:ring-signal/50">
               {uploading ? t("trip.uploading") : t("trip.addPhotos")}
               <input
                 type="file"
                 multiple
                 accept="image/*,video/mp4,video/quicktime"
-                className="hidden"
+                className="sr-only"
                 disabled={uploading}
                 onChange={(e) => upload(e.target.files)}
               />
             </label>
             {uploadError && (
-              <p role="alert" className="mt-1 text-xs text-signal-deep">
+              <p role="alert" className="mt-1 text-xs text-danger">
                 {uploadError}
               </p>
             )}
