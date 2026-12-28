@@ -32,6 +32,8 @@ _Last updated: 2026-12-27, after the maintenance round and the production + dev 
   `scripts/cleanup-media.sh`; `scripts/deploy.sh`.
 - Publieke UX: zoeken/filteren in momenten, reisstatistieken, print/PDF, GPX-export,
   momenten op persoonsprofielen en klikbare reizigersnamen.
+- Discord-notificaties met configureerbare webhook (Beheer → Site) en accountaanvragen
+  (`/request-account`, `/admin/requests`, rate limited).
 
 ---
 

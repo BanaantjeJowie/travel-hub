@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { passwordChangeSchema, personPatchSchema, profileUpdateSchema, registerSchema, slugSchema, tripPatchSchema, tripSchema } from "../src/lib/validation";
+import { accountRequestSchema, passwordChangeSchema, personPatchSchema, profileUpdateSchema, registerSchema, slugSchema, tripPatchSchema, tripSchema } from "../src/lib/validation";
 
 test("tripPatchSchema only returns supplied keys and applies no defaults", () => {
   const parsed = tripPatchSchema.parse({ title: "Nieuwe titel" });
@@ -57,4 +57,12 @@ test("passwordChangeSchema requires current password and a 10-character new pass
   assert.equal(passwordChangeSchema.safeParse({ currentPassword: "old", newPassword: "123456789" }).success, false);
   assert.equal(passwordChangeSchema.safeParse({ currentPassword: "", newPassword: "1234567890" }).success, false);
   assert.equal(passwordChangeSchema.safeParse({ currentPassword: "old", newPassword: "1234567890" }).success, true);
+});
+
+test("accountRequestSchema validates name, email and reason", () => {
+  const ok = accountRequestSchema.parse({ name: "Jan", email: " Jan@Example.com ", reason: "Ik wil mijn reis documenteren." });
+  assert.equal(ok.email, "jan@example.com");
+  assert.equal(accountRequestSchema.safeParse({ name: "J", email: "jan@example.com", reason: "lang genoeg tekst" }).success, false);
+  assert.equal(accountRequestSchema.safeParse({ name: "Jan", email: "fout", reason: "lang genoeg tekst" }).success, false);
+  assert.equal(accountRequestSchema.safeParse({ name: "Jan", email: "jan@example.com", reason: "kort" }).success, false);
 });

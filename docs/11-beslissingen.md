@@ -93,3 +93,9 @@
 - **Publieke UX**: zoeken en filteren in momenten (tekst, categorie, reiziger), reisstatistieken (dagen, momenten, media, landen, steden, route in km), print/PDF-weergave `/travels/[slug]/print`, GPX-download `/api/trips/[id]/gpx`, momenten van een persoon op het profiel en klikbare reizigersnamen.
 - **Auditlog**: zoeken op actie, entiteit of gebruiker.
 - **Deploy**: `scripts/deploy.sh prod|dev`; migratie toegepast op dev en prod; alle wijzigingen gedeployed naar productie.
+
+### 2026-12-27 — Discord-notificaties en accountaanvragen
+- **Notificaties** (`src/lib/notifications.ts`): Discord-webhook met embeds en klikbare links (`NEXTAUTH_URL` + pad). Meldingen bij: nieuwe reis, nieuw account, moment/media/verslag ter goedkeuring, accountaanvraag en definitieve reisverwijdering.
+- **Webhookbeheer**: in Beheer → Site kan de Hub Owner de webhook-URL instellen, verwijderen of een testmelding sturen (`GET/PATCH/POST /api/admin/notifications`). De URL wordt in de `Setting`-rij `notifications` bewaard en nooit teruggegeven aan de client of publieke API; docs/code bevatten geen URL of token.
+- **Accountaanvragen**: publieke pagina `/request-account` (naam, e-mail, argumentatie) met honeypot, zod-validatie en rate limit (5/uur per IP) → `POST /api/account-request`; opgeslagen in nieuw model `AccountRequest` (migratie `20261227180000_account_requests`) en beheerbaar op `/admin/requests` (status PENDING/HANDLED/REJECTED). Link vanaf de loginpagina.
+- Getest op dev (webhook ingesteld, testmelding, Melding bij aanvraag/reis/moment, 429 bij te veel aanvragen) en gedocumenteerd; daarna op productie uitgerold en de webhook-URL rechtstreeks in de productie-database ingesteld (niet in Git).

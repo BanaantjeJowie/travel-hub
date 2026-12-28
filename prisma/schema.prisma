@@ -385,6 +385,19 @@ model AuditLog {
   @@index([action])
 }
 
+model AccountRequest {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  reason    String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([email])
+}
+
 model Setting {
   key   String @id
   value Json

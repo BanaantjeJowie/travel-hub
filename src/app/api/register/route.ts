@@ -5,6 +5,7 @@ import { registerSchema } from "@/lib/validation";
 import { handleError, jsonError, clientIp } from "@/lib/http";
 import { rateLimit } from "@/lib/rate-limit";
 import { audit } from "@/lib/audit";
+import { notifyDiscord } from "@/lib/notifications";
 
 export async function POST(req: Request) {
   try {
@@ -43,6 +44,12 @@ export async function POST(req: Request) {
     }
 
     await audit("user.register", { userId: user.id, entity: "User", entityId: user.id, detail: { inviteId: invite.id } });
+    await notifyDiscord({
+      title: "Nieuw account geregistreerd",
+      description: user.name,
+      url: "/admin/users",
+      fields: [{ name: "E-mail", value: user.email, inline: true }],
+    });
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {
     return handleError(err);

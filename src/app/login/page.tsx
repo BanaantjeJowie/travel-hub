@@ -91,6 +91,9 @@ function LoginForm() {
         </form>
 
         <p className="mt-6 text-xs text-ink-400">{t("login.note")}</p>
+        <p className="mt-3 text-sm">
+          <Link href="/request-account" className="link">{t("login.requestLink")}</Link>
+        </p>
       </div>
     </div>
   );

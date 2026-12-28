@@ -118,6 +118,13 @@ export const profileUpdateSchema = z.object({
   email: z.string().trim().toLowerCase().email("Ongeldig e-mailadres").max(200),
 });
 
+export const accountRequestSchema = z.object({
+  name: z.string().trim().min(2, "Naam is te kort").max(120),
+  email: z.string().trim().toLowerCase().email("Ongeldig e-mailadres").max(200),
+  reason: z.string().trim().min(10, "Geef wat meer uitleg").max(2000),
+  website: z.string().max(0).optional(),
+});
+
 export const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1, "Vul je huidige wachtwoord in").max(200),
   newPassword: z.string().min(10, "Wachtwoord moet minstens 10 tekens zijn").max(200),

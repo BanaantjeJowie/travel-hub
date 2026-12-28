@@ -33,6 +33,12 @@ Built for documenting trips as they happen and keeping them afterwards.
 - **Discovery & export** — search and filter moments (text, category, traveler), trip stats
   (days, moments, media, countries, cities, route km), a print/PDF view
   (`/travels/[slug]/print`) and GPX download of all located moments.
+- **Discord notifications** — Hub Owners configure a Discord webhook in Admin → Site; embeds
+  with clickable links are sent for new trips, submitted moments/media, new registrations,
+  account requests and permanent trip deletions. The webhook URL is stored server-side and
+  never shown publicly.
+- **Account requests** — visitors can request an account via `/request-account` (name, email,
+  motivation). Requests are rate-limited, stored and managed at `/admin/requests`.
 - **Bilingual** — Dutch and English. Visitors switch in the header; the default is a site
   setting.
 - **Light and dark theme**, responsive down to 390px, and a built-in quick guide.

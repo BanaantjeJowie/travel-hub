@@ -16,6 +16,7 @@ const items: { href: string; key: DictKey }[] = [
 const hubItems: { href: string; key: DictKey }[] = [
   { href: "/admin/users", key: "admin.users" },
   { href: "/admin/invites", key: "admin.invites" },
+  { href: "/admin/requests", key: "admin.requests" },
   { href: "/admin/audit", key: "admin.audit" },
   { href: "/admin/site", key: "admin.site" },
 ];

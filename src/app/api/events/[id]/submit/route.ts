@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser, canPublishToTrip } from "@/lib/rbac";
 import { handleError, jsonError } from "@/lib/http";
 import { audit } from "@/lib/audit";
+import { notifyDiscord } from "@/lib/notifications";
 
 export async function POST(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   try {
@@ -25,6 +26,16 @@ export async function POST(_req: Request, ctx: { params: Promise<{ id: string }>
       data: { status: "PENDING", reviewNote: null },
     });
     await audit("event.submit", { userId: user!.id, entity: "TimelineEvent", entityId: id });
+    await notifyDiscord({
+      title: "Moment wacht op goedkeuring",
+      description: updated.title,
+      url: "/admin/review",
+      color: 0xe9c46a,
+      fields: [
+        { name: "Reis", value: event.trip.title, inline: true },
+        { name: "Door", value: user!.name, inline: true },
+      ],
+    });
     return NextResponse.json({ event: updated });
   } catch (err) {
     return handleError(err);

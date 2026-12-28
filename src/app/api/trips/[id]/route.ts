@@ -5,6 +5,7 @@ import { tripPatchSchema } from "@/lib/validation";
 import { handleError, jsonError } from "@/lib/http";
 import { audit } from "@/lib/audit";
 import { removeFile } from "@/lib/storage";
+import { notifyDiscord } from "@/lib/notifications";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -96,6 +97,16 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ id: string }
         entity: "Trip",
         entityId: id,
         detail: { title: trip.title, slug: trip.slug, mediaCount: trip.media.length, filesRemoved: keys.size },
+      });
+      await notifyDiscord({
+        title: "Reis definitief verwijderd",
+        description: trip.title,
+        url: "/admin/trips",
+        color: 0xe76f51,
+        fields: [
+          { name: "Slug", value: trip.slug, inline: true },
+          { name: "Media verwijderd", value: String(trip.media.length), inline: true },
+        ],
       });
       return NextResponse.json({ ok: true });
     }

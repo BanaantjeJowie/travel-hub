@@ -107,6 +107,12 @@ Defined in [`prisma/schema.prisma`](../prisma/schema.prisma).
 - **`JournalEntry`** — the original journal entries.
 - **`Revision`** — proposed changes to published media/journal content.
 
+### Account requests and notifications
+
+- `AccountRequest` stores public account applications (`/request-account`, `/admin/requests`).
+- `notifications` Setting holds the Discord webhook URL; only the Hub Owner can read status or
+  change it via `/api/admin/notifications`.
+
 ### System
 
 - **`AuditLog`** — `action`, `entity`, `entityId`, `detail` (JSON), `userId`, `ip`.
@@ -385,6 +391,7 @@ The admin layout requires a session and wraps children in `LocaleProvider`.
 | `settings.ts` | Site settings read/write, `getLocale` |
 | `categories.ts` | 8 categories with `colorVar` and SVG icon path |
 | `audit.ts` | `audit()` writes to `AuditLog` |
+| `notifications.ts` | Discord webhook embeds; settings stored in `Setting` key `notifications` (never exposed publicly) |
 | `revisions.ts` | Create and apply revisions for media/journal |
 | `types.ts` | `PersonLite` type |
 

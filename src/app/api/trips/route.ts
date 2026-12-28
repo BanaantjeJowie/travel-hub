@@ -4,6 +4,7 @@ import { getSessionUser, isHubAdmin } from "@/lib/rbac";
 import { tripSchema } from "@/lib/validation";
 import { handleError, jsonError } from "@/lib/http";
 import { audit } from "@/lib/audit";
+import { notifyDiscord } from "@/lib/notifications";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -69,6 +70,15 @@ export async function POST(req: Request) {
     });
 
     await audit("trip.create", { userId: user.id, entity: "Trip", entityId: trip.id, detail: { slug: trip.slug } });
+    await notifyDiscord({
+      title: "Nieuwe reis aangemaakt",
+      description: trip.title,
+      url: `/admin/trips/${trip.id}`,
+      fields: [
+        { name: "Auteur", value: user.name, inline: true },
+        { name: "Zichtbaarheid", value: trip.isPublic ? "Publiek" : "Privé", inline: true },
+      ],
+    });
     return NextResponse.json({ trip }, { status: 201 });
   } catch (err) {
     return handleError(err);
