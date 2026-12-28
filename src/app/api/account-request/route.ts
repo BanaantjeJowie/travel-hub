@@ -18,6 +18,10 @@ export async function POST(req: Request) {
     // Honeypot: silently accept bot submissions without storing or notifying.
     if (website) return NextResponse.json({ ok: true });
 
+    if (!rateLimit(`account-request-email:${email}`, 3, 60 * 60_000).ok) {
+      return jsonError("Te veel aanvragen. Probeer het later opnieuw.", 429);
+    }
+
     const existing = await prisma.accountRequest.findFirst({
       where: { email: { equals: email, mode: "insensitive" }, status: "PENDING" },
       select: { id: true },

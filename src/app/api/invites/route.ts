@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
-import { getSessionUser, isHubAdmin, canManageTrip } from "@/lib/rbac";
+import { getSessionUser, isHubAdmin, canManageTrip, getTripRole } from "@/lib/rbac";
 import { inviteSchema } from "@/lib/validation";
 import { handleError, jsonError } from "@/lib/http";
 import { audit } from "@/lib/audit";
@@ -35,6 +35,9 @@ export async function POST(req: Request) {
 
     if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "Ongeldige invoer");
     const { email, role } = parsed.data;
+    if (role === "TRIP_OWNER" && !(isHubAdmin(user) || (tripId && (await getTripRole(user.id, tripId)) === "TRIP_OWNER"))) {
+      return jsonError("Alleen de Hub Owner of een reiseigenaar kan een reiseigenaar uitnodigen", 403);
+    }
 
     const token = crypto.randomBytes(24).toString("hex");
     const invite = await prisma.invitation.create({

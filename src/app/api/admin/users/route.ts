@@ -66,6 +66,7 @@ export async function PATCH(req: Request) {
       globalRole?: "HUB_OWNER" | "HUB_ADMIN" | "USER";
       isActive?: boolean;
       passwordHash?: string;
+      sessionVersion?: { increment: number };
     } = {};
 
     if (body.name !== undefined) data.name = body.name.trim();
@@ -80,6 +81,7 @@ export async function PATCH(req: Request) {
     if (body.password) {
       if (body.password.length < 10) return jsonError("Wachtwoord moet minimaal 10 tekens zijn");
       data.passwordHash = await bcrypt.hash(body.password, 12);
+      data.sessionVersion = { increment: 1 };
     }
 
     if (body.personId !== undefined) {

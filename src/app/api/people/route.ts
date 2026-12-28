@@ -7,17 +7,18 @@ import { audit } from "@/lib/audit";
 
 export async function GET() {
   const user = await getSessionUser();
+  const admin = isHubAdmin(user);
   const people = await prisma.person.findMany({
-    where: isHubAdmin(user) ? {} : { isPublic: true },
+    where: admin ? {} : { isPublic: true },
     orderBy: { displayName: "asc" },
     select: {
       id: true,
       slug: true,
       displayName: true,
       bio: true,
-      avatarKey: true,
       isPublic: true,
-      userId: true,
+      userId: admin,
+      avatarKey: admin,
       _count: { select: { tripMembers: true } },
     },
   });

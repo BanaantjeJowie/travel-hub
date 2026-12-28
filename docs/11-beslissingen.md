@@ -99,3 +99,13 @@
 - **Webhookbeheer**: in Beheer → Site kan de Hub Owner de webhook-URL instellen, verwijderen of een testmelding sturen (`GET/PATCH/POST /api/admin/notifications`). De URL wordt in de `Setting`-rij `notifications` bewaard en nooit teruggegeven aan de client of publieke API; docs/code bevatten geen URL of token.
 - **Accountaanvragen**: publieke pagina `/request-account` (naam, e-mail, argumentatie) met honeypot, zod-validatie en rate limit (5/uur per IP) → `POST /api/account-request`; opgeslagen in nieuw model `AccountRequest` (migratie `20261227180000_account_requests`) en beheerbaar op `/admin/requests` (status PENDING/HANDLED/REJECTED). Link vanaf de loginpagina.
 - Getest op dev (webhook ingesteld, testmelding, Melding bij aanvraag/reis/moment, 429 bij te veel aanvragen) en gedocumenteerd; daarna op productie uitgerold en de webhook-URL rechtstreeks in de productie-database ingesteld (niet in Git).
+
+### 2026-12-27 — Beveiligingsaudit en hardening
+- **Zichtbaarheidslekken gedicht**: mediabestanden van niet-publieke reizen (ook met status `PUBLISHED`), covers van privéreizen, avatars van niet-publieke personen en concept-events/media/verslagen zijn niet langer anoniem op te vragen via de API (404 of gefilterd); publieke lijst-API's filteren op `PUBLISHED` tenzij de gebruiker mag bewerken.
+- **Personen-API's**: `userId`/`avatarKey` niet meer publiek in `/api/people`; privéreizen niet meer zichtbaar via `/api/people/[id]`.
+- **Rolverhoging beperkt**: alleen Hub Admin/Hub Owner of bestaande reiseigenaar kan `TRIP_OWNER` toekennen/verwijderen; laatste reiseigenaar kan niet verwijderd worden. Zelfde regel voor uitnodigingen met rol `TRIP_OWNER`.
+- **Sessies/intrekken**: admin-wachtwoordreset verhoogt nu ook `sessionVersion`; login heeft extra rate limit per IP; accountaanvraag extra limiet per e-mail.
+- **Uploads**: max 20 bestanden en 500 MB per upload; mediabestanden worden bij verwijdering ook van de volume verwijderd.
+- **Foutmeldingen**: Prisma-fouten worden niet meer naar de client gelekt.
+- **Headers**: beperkende CSP toegevoegd naast de bestaande beveiligingsheaders.
+- Getest op dev met gerichte curl-scenario's; daarna gedeployed naar productie.

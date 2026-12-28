@@ -10,7 +10,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const user = await getSessionUser();
   const entry = await prisma.journalEntry.findUnique({ where: { id } });
   if (!entry) return jsonError("Niet gevonden", 404);
-  if (entry.status !== "PUBLISHED" && !(await canViewTrip(user, entry.tripId))) return jsonError("Niet gevonden", 404);
+  if (!(await canViewTrip(user, entry.tripId))) return jsonError("Niet gevonden", 404);
+  if (entry.status !== "PUBLISHED" && !(await canPublishToTrip(user, entry.tripId))) return jsonError("Niet gevonden", 404);
   return NextResponse.json({ entry });
 }
 

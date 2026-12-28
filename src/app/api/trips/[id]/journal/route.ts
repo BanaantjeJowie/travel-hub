@@ -9,9 +9,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   const user = await getSessionUser();
   if (!(await canViewTrip(user, id))) return jsonError("Niet gevonden", 404);
+  const canEdit = await canPublishToTrip(user, id);
 
   const entries = await prisma.journalEntry.findMany({
-    where: { tripId: id },
+    where: { tripId: id, ...(canEdit ? {} : { status: "PUBLISHED" }) },
     orderBy: [{ createdAt: "desc" }],
     include: { author: { select: { name: true } }, day: true },
   });

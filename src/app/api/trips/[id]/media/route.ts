@@ -10,9 +10,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   const user = await getSessionUser();
   if (!(await canViewTrip(user, id))) return jsonError("Niet gevonden", 404);
+  const canEdit = await canPublishToTrip(user, id);
 
   const media = await prisma.media.findMany({
-    where: { tripId: id },
+    where: { tripId: id, ...(canEdit ? {} : { status: "PUBLISHED" }) },
     orderBy: [{ takenAt: "desc" }, { createdAt: "desc" }],
     include: { uploader: { select: { name: true } }, day: true, tripLocation: { include: { location: true } } },
   });
@@ -31,6 +32,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const form = await req.formData();
     const files = form.getAll("files").filter((f): f is File => f instanceof File);
     if (files.length === 0) return jsonError("Geen bestanden ontvangen");
+    if (files.length > 20) return jsonError("Maximaal 20 bestanden per upload");
+    const totalBytes = files.reduce((n, f) => n + f.size, 0);
+    if (totalBytes > 500 * 1024 * 1024) return jsonError("Upload is te groot (max 500 MB per keer)");
 
     const trip = await prisma.trip.findUnique({ where: { id }, select: { requireApproval: true } });
     if (!trip) return jsonError("Reis niet gevonden", 404);

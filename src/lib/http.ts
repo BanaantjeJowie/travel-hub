@@ -10,6 +10,9 @@ export function handleError(err: unknown) {
   if (err instanceof ForbiddenError) return jsonError(err.message, 403);
   if (err instanceof Error) {
     console.error("[api]", err.message);
+    if (err.name.startsWith("PrismaClient")) {
+      return jsonError("Er is een fout opgetreden", 500);
+    }
     return jsonError(err.message, 400);
   }
   return jsonError("Onbekende fout", 500);

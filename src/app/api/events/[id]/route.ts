@@ -14,8 +14,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     include: { media: true, tripLocation: { include: { location: true } } },
   });
   if (!event) return jsonError("Niet gevonden", 404);
-  if (event.status !== "PUBLISHED" && !(await canViewTrip(user, event.tripId))) return jsonError("Niet gevonden", 404);
-  return NextResponse.json({ event });
+  if (!(await canViewTrip(user, event.tripId))) return jsonError("Niet gevonden", 404);
+  const canEdit = await canPublishToTrip(user, event.tripId);
+  if (event.status !== "PUBLISHED" && !canEdit) return jsonError("Niet gevonden", 404);
+  const visibleEvent = canEdit ? event : { ...event, media: event.media.filter((m) => m.status === "PUBLISHED") };
+  return NextResponse.json({ event: visibleEvent });
 }
 
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {

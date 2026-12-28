@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "./db";
 import { rateLimit } from "./rate-limit";
+import { headers } from "next/headers";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: 60 * 60 * 24 * 14 },
@@ -19,6 +20,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = String(credentials?.email ?? "").trim().toLowerCase();
         const password = String(credentials?.password ?? "");
         if (!email || !password) return null;
+        let ip = "unknown";
+        try {
+          const h = await headers();
+          ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "unknown").trim() || "unknown";
+        } catch {
+          /* outside request scope */
+        }
+        if (!rateLimit(`login-ip:${ip}`, 30, 10 * 60_000).ok) return null;
         if (!rateLimit(`login:${email}`, 10, 10 * 60_000).ok) return null;
 
         const user = await prisma.user.findUnique({ where: { email } });

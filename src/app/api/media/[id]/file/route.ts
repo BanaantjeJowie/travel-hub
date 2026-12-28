@@ -8,10 +8,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const { searchParams } = new URL(req.url);
   const variant = searchParams.get("v") ?? "web";
 
-  const media = await prisma.media.findUnique({ where: { id } });
+  const media = await prisma.media.findUnique({ where: { id }, include: { trip: { select: { isPublic: true, isArchived: true } } } });
   if (!media) return new NextResponse("Niet gevonden", { status: 404 });
 
-  if (media.status !== "PUBLISHED") {
+  const tripIsPublic = media.trip.isPublic && !media.trip.isArchived;
+  const isPublicMedia = media.status === "PUBLISHED" && tripIsPublic;
+  if (!isPublicMedia) {
     const user = await getSessionUser();
     if (!(await canViewTrip(user, media.tripId))) {
       return new NextResponse("Niet gevonden", { status: 404 });
@@ -24,7 +26,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   try {
     const data = await readFile(key);
     const contentType = variant === "original" ? media.mimeType : "image/webp";
-    const cacheControl = media.status === "PUBLISHED" ? "public, max-age=31536000, immutable" : "private, no-store";
+    const cacheControl = isPublicMedia ? "public, max-age=31536000, immutable" : "private, no-store";
 
     const range = req.headers.get("range");
     if (range) {

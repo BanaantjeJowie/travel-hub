@@ -10,12 +10,13 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   const { id } = await ctx.params;
   const user = await getSessionUser();
   if (!(await canViewTrip(user, id))) return jsonError("Niet gevonden", 404);
+  const canEdit = await canPublishToTrip(user, id);
 
   const events = await prisma.timelineEvent.findMany({
-    where: { tripId: id },
+    where: { tripId: id, ...(canEdit ? {} : { status: "PUBLISHED" }) },
     orderBy: [{ occurredAt: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
     include: {
-      media: { orderBy: { createdAt: "asc" } },
+      media: { where: canEdit ? {} : { status: "PUBLISHED" }, orderBy: { createdAt: "asc" } },
       author: { select: { name: true } },
       tripLocation: { include: { location: true } },
     },

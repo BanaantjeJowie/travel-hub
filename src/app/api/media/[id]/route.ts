@@ -4,15 +4,17 @@ import { getSessionUser, canPublishToTrip, canManageTrip, canViewTrip } from "@/
 import { handleError, jsonError } from "@/lib/http";
 import { mediaMetaSchema } from "@/lib/validation";
 import { audit } from "@/lib/audit";
+import { removeFile } from "@/lib/storage";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const user = await getSessionUser();
-  const media = await prisma.media.findUnique({ where: { id }, include: { trip: true } });
+  const media = await prisma.media.findUnique({
+    where: { id },
+    include: { trip: { select: { id: true, slug: true, title: true, isPublic: true, isArchived: true } } },
+  });
   if (!media) return jsonError("Niet gevonden", 404);
-  if (media.status !== "PUBLISHED" && !(await canViewTrip(user, media.tripId))) {
-    return jsonError("Niet gevonden", 404);
-  }
+  if (!(await canViewTrip(user, media.tripId))) return jsonError("Niet gevonden", 404);
   return NextResponse.json({ media });
 }
 
@@ -71,6 +73,9 @@ export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string 
     if (!media) return jsonError("Niet gevonden", 404);
     if (!(await canManageTrip(user, media.tripId))) return jsonError("Geen toegang", 403);
     await prisma.media.delete({ where: { id } });
+    for (const key of [media.storageKey, media.thumbKey, media.webKey]) {
+      if (key) await removeFile(key);
+    }
     await audit("media.delete", { userId: user!.id, entity: "Media", entityId: id });
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -8,14 +8,20 @@ import { audit } from "@/lib/audit";
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const user = await getSessionUser();
+  const admin = isHubAdmin(user);
   const person = await prisma.person.findUnique({
     where: { id },
     include: {
-      tripMembers: { include: { trip: { select: { id: true, slug: true, title: true, isPublic: true } } } },
+      tripMembers: admin
+        ? { include: { trip: { select: { id: true, slug: true, title: true, isPublic: true, isArchived: true } } } }
+        : {
+            where: { trip: { isPublic: true, isArchived: false } },
+            include: { trip: { select: { id: true, slug: true, title: true, isPublic: true } } },
+          },
     },
   });
   if (!person) return jsonError("Niet gevonden", 404);
-  if (!person.isPublic && !isHubAdmin(user)) return jsonError("Niet gevonden", 404);
+  if (!person.isPublic && !admin) return jsonError("Niet gevonden", 404);
   return NextResponse.json({ person });
 }
 
