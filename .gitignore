@@ -35,3 +35,8 @@ skills-lock.json
 # Screenshots and scratch output
 screenshots/
 shot-*.png
+
+# Documentation lives in BookStack, not in the public repository
+/docs/
+/HANDOFF.md
+/AGENTS.md

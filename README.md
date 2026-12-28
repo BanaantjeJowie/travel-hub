@@ -95,7 +95,7 @@ docker compose up -d --build
 The app listens on `0.0.0.0:3100` (configurable via `APP_PORT`). PostgreSQL is only
 reachable on the internal Docker network. Media lives on the `travelhub_media` volume.
 
-See [`docs/`](docs/) for installation, networking, backups, security and troubleshooting.
+See the project documentation in BookStack for installation, networking, backups, security and troubleshooting.
 
 ### Development environment
 
@@ -109,7 +109,7 @@ docker compose -f docker-compose.dev.yml up -d --build
 bash scripts/dev-copy-prod.sh   # copies the production DB and media into dev
 ```
 
-See [`docs/03-installatie.md`](docs/03-installatie.md#ontwikkelomgeving-dev) for details.
+See the Installation chapter in BookStack for details.
 
 ## Project structure
 
@@ -124,7 +124,6 @@ prisma/
   migrations/     Prisma migration history (baseline)
 scripts/          Helper scripts (sample trip, screenshots, docs sync, smoke tests)
 tests/            Unit tests (validation, i18n, categories, geocoding)
-docs/             Documentation (13 Dutch chapters synced to BookStack + English handoff docs)
 ```
 
 ## Scripts
@@ -160,13 +159,10 @@ Helper scripts in `scripts/`:
 
 ## Documentation
 
-The `docs/` folder holds thirteen Dutch chapters covering the overview, architecture,
-installation, networking, administration, user guide, backup and restore, security,
-troubleshooting, development, decisions and styling. They are also published to BookStack.
-
-For development handoff and agent instructions, see [`HANDOFF.md`](HANDOFF.md),
-[`AGENTS.md`](AGENTS.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md),
-[`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/TODO.md`](docs/TODO.md).
+Project documentation is maintained in English in BookStack (book "Travel Hub", shelf
+"Projecten") and is intentionally not stored in this repository. This covers the overview,
+architecture, installation, networking, administration, user guide, backup and restore,
+security, troubleshooting, development, decisions and styling.
 
 ## License
 
