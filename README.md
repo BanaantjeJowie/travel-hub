@@ -1,3 +1,5 @@
+![Travel Hub — trips you won't forget](assets/readme/banner.webp)
+
 # Travel Hub
 
 A self-hosted travel journal — your own Polarsteps. Every trip is one page: a single
@@ -5,6 +7,21 @@ timeline of moments with photos, a route map, travelers and categories. No tabs,
 separate photo gallery, no clutter.
 
 Built for documenting trips as they happen and keeping them afterwards.
+
+## Screenshots
+
+| Home | Trips |
+| --- | --- |
+| ![Home page](assets/readme/home.webp) | ![All trips](assets/readme/travels.webp) |
+| **Trip page — hero** | **Trip page — route map** |
+| ![Trip page hero with cover, stats and introduction](assets/readme/trip-hero.webp) | ![Route map with clickable pins](assets/readme/trip-map.webp) |
+| **Trip page — timeline (light)** | **Trip page — timeline (dark)** |
+| ![Timeline of moments with photos](assets/readme/trip-timeline.webp) | ![The same timeline in dark mode](assets/readme/trip-dark.webp) |
+
+| People | Mobile |
+| --- | --- |
+| ![People page](assets/readme/people.webp) | <img src="assets/readme/mobile.webp" alt="Mobile trip view" width="240"> |
+| Public profiles of everyone who travelled along. | Responsive down to 390px. |
 
 ## Features
 
@@ -124,6 +141,7 @@ prisma/
   migrations/     Prisma migration history (baseline)
 scripts/          Helper scripts (sample trip, screenshots, docs sync, smoke tests)
 tests/            Unit tests (validation, i18n, categories, geocoding)
+assets/readme/    README banner and app screenshots (light, dark, mobile)
 ```
 
 ## Scripts
